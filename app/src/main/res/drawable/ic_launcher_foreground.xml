@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Roman arch gate — white silhouette, designed for a lime green adaptive icon background.
+  108×108dp canvas; safe zone is the inner 72dp circle.
+
+  Structure:
+    1. Stone arch frame (even-odd fill punches the gateway opening through the frame)
+    2. Left and right wooden door panels inside the arch opening
+    3. Horizontal plank lines across both doors
+    4. Centre door-gap line
+    5. Keystone accent on the arch crown
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!--
+      Arch frame.
+      Outer shape: base rectangle + semicircle crown (r=37, centre 54,45)
+      Inner opening: narrower rectangle + smaller semicircle (r=19, centre 54,45)
+      evenOdd rule cuts the opening out of the fill.
+    -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="
+          M 17,93
+          L 17,45
+          A 37,37 0 0 1 91,45
+          L 91,93
+          Z
+          M 35,93
+          L 35,49
+          A 19,19 0 0 1 73,49
+          L 73,93
+          Z
+        " />
+
+    <!-- Left wooden door panel (fills left half of opening) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:alpha="0.25"
+        android:pathData="
+          M 36,93
+          L 36,52
+          A 18,18 0 0 1 54,52
+          L 54,93
+          Z
+        " />
+
+    <!-- Right wooden door panel (fills right half of opening) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:alpha="0.25"
+        android:pathData="
+          M 54,93
+          L 54,52
+          A 18,18 0 0 1 72,52
+          L 72,93
+          Z
+        " />
+
+    <!-- Horizontal plank lines across both doors -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:fillColor="@android:color/transparent"
+        android:pathData="
+          M 36,63 L 72,63
+          M 36,73 L 72,73
+          M 36,83 L 72,83
+        " />
+
+    <!-- Centre door-gap line -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M 54,52 L 54,93" />
+
+    <!--
+      Keystone — rounded rect at the crown of the arch.
+      Centre of arch top is approx (54, 8).
+    -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="
+          M 50,13
+          L 58,13
+          Q 60,13 60,15
+          L 60,23
+          Q 60,25 58,25
+          L 50,25
+          Q 48,25 48,23
+          L 48,15
+          Q 48,13 50,13
+          Z
+        " />
+
+</vector>

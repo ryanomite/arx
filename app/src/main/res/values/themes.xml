@@ -1,0 +1,16 @@
+<resources>
+    <style name="Theme.AppBlocker" parent="Theme.MaterialComponents.Light.DarkActionBar">
+        <item name="colorPrimary">@color/lime_primary</item>
+        <item name="colorPrimaryDark">@color/lime_dark</item>
+        <item name="colorAccent">@color/lime_accent</item>
+        <item name="android:statusBarColor">@color/lime_dark</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColorPrimary">@color/white</item>
+    </style>
+    <style name="Theme.Blocker" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="android:windowBackground">@color/blocker_bg</item>
+        <item name="android:statusBarColor">@color/blocker_bg</item>
+        <item name="android:navigationBarColor">@color/blocker_bg</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+</resources>

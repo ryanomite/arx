@@ -1,0 +1,13 @@
+<resources>
+    <!-- Splash screen overrides for API 31+ (Android 12+) -->
+    <style name="Theme.AppBlocker" parent="Theme.MaterialComponents.Light.DarkActionBar">
+        <item name="colorPrimary">@color/lime_primary</item>
+        <item name="colorPrimaryDark">@color/lime_dark</item>
+        <item name="colorAccent">@color/lime_accent</item>
+        <item name="android:statusBarColor">@color/lime_dark</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColorPrimary">@color/white</item>
+        <item name="android:windowSplashScreenBackground">@color/lime_primary</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+    </style>
+</resources>

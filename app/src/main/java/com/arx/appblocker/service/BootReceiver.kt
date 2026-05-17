@@ -1,0 +1,32 @@
+package com.arx.appblocker.service
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
+
+/**
+ * On boot, check whether the Accessibility Service is still enabled.
+ * If not, bring the user back to the main activity so they re-enable it.
+ */
+class BootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        if (!isAccessibilityServiceEnabled(context)) {
+            val launch = context.packageManager
+                .getLaunchIntentForPackage(context.packageName)
+                ?.apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
+            launch?.let { context.startActivity(it) }
+        }
+    }
+
+    private fun isAccessibilityServiceEnabled(context: Context): Boolean {
+        val expected = "${context.packageName}/" +
+                "com.arx.appblocker.service.BlockerAccessibilityService"
+        val enabled = Settings.Secure.getString(
+            context.contentResolver,
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        ) ?: return false
+        return enabled.split(":").any { it.equals(expected, ignoreCase = true) }
+    }
+}

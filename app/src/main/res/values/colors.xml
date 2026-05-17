@@ -1,0 +1,9 @@
+<resources>
+    <!-- Lime green palette -->
+    <color name="lime_primary">#8BC34A</color>
+    <color name="lime_dark">#558B2F</color>
+    <color name="lime_accent">#CCFF00</color>
+    <!-- Blocking screen: deep red-black to contrast the green app chrome -->
+    <color name="blocker_bg">#1B1B1B</color>
+    <color name="white">#FFFFFF</color>
+</resources>
