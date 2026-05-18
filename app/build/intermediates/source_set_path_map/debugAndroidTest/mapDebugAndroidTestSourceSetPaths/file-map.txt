@@ -1,0 +1,4 @@
+com.arx.appblocker.test.app-androidTest-0 /Users/ryan/arx/app/build/generated/res/resValues/androidTest/debug
+com.arx.appblocker.test.app-mergeDebugAndroidTestResources-1 /Users/ryan/arx/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/merged.dir
+com.arx.appblocker.test.app-mergeDebugAndroidTestResources-2 /Users/ryan/arx/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/stripped.dir
+com.arx.appblocker.test.app-debugAndroidTest-3 /Users/ryan/arx/app/build/intermediates/merged_res/debugAndroidTest/mergeDebugAndroidTestResources

@@ -12,12 +12,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.arx.appblocker.admin.BlockerDeviceAdminReceiver
 import com.arx.appblocker.data.BlockedApps
+import com.arx.appblocker.data.BlockedScreens
 import com.arx.appblocker.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var adapter: BlockedAppsAdapter
+    private lateinit var screensAdapter: BlockedScreensAdapter
 
     private val deviceAdminComponent by lazy {
         ComponentName(this, BlockerDeviceAdminReceiver::class.java)
@@ -35,7 +37,12 @@ class MainActivity : AppCompatActivity() {
         binding.rvBlockedApps.layoutManager = LinearLayoutManager(this)
         binding.rvBlockedApps.adapter = adapter
 
+        screensAdapter = BlockedScreensAdapter(BlockedScreens.getAll(this).toMutableList())
+        binding.rvBlockedScreens.layoutManager = LinearLayoutManager(this)
+        binding.rvBlockedScreens.adapter = screensAdapter
+
         binding.btnAddApp.setOnClickListener { showAppPicker() }
+        binding.btnAddScreen.setOnClickListener { showScreenPicker() }
         binding.btnEnableAdmin.setOnClickListener { requestDeviceAdmin() }
         binding.btnEnableAccessibility.setOnClickListener { openAccessibilitySettings() }
     }
@@ -43,8 +50,8 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         updateStatusBanners()
-        // Refresh list in case something changed
         adapter.updateList(BlockedApps.getAll(this).toMutableList())
+        screensAdapter.updateList(BlockedScreens.getAll(this))
     }
 
     private fun updateStatusBanners() {
@@ -85,6 +92,58 @@ class MainActivity : AppCompatActivity() {
 
     /** Allow manually typing a package name (e.g. for system apps not in list) */
     private fun allowSystemApp(pkg: String) = false
+
+    private fun showScreenPicker() {
+        // Pre-built common suggestions; user can also type a custom entry
+        val suggestions = arrayOf(
+            "VPN  (com.android.settings)",
+            "Private DNS  (com.android.settings)",
+            "Custom…"
+        )
+        AlertDialog.Builder(this)
+            .setTitle("Block a Settings screen")
+            .setItems(suggestions) { _, which ->
+                when (which) {
+                    0 -> addScreenRule("com.android.settings", "VPN")
+                    1 -> addScreenRule("com.android.settings", "Private DNS")
+                    2 -> showCustomScreenDialog()
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun addScreenRule(pkg: String, keyword: String) {
+        BlockedScreens.add(this, pkg, keyword)
+        screensAdapter.updateList(BlockedScreens.getAll(this))
+        Toast.makeText(this, "Blocking screen: \"$keyword\" in $pkg", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showCustomScreenDialog() {
+        val layout = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(48, 24, 48, 0)
+        }
+        val etPkg = android.widget.EditText(this).apply { hint = "Package (e.g. com.android.settings)" }
+        val etKeyword = android.widget.EditText(this).apply { hint = "Window title keyword (e.g. VPN)" }
+        layout.addView(etPkg)
+        layout.addView(etKeyword)
+
+        AlertDialog.Builder(this)
+            .setTitle("Custom screen block")
+            .setView(layout)
+            .setPositiveButton("Block") { _, _ ->
+                val pkg = etPkg.text.toString().trim()
+                val keyword = etKeyword.text.toString().trim()
+                if (pkg.isNotBlank() && keyword.isNotBlank()) {
+                    addScreenRule(pkg, keyword)
+                } else {
+                    Toast.makeText(this, "Both fields required", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
 
     private fun requestDeviceAdmin() {
         if (dpm.isAdminActive(deviceAdminComponent)) {

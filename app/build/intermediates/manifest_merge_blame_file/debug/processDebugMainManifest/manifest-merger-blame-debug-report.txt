@@ -1,0 +1,234 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.arx.appblocker"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="29"
+9        android:targetSdkVersion="34" />
+10
+11    <!-- Needed to observe foreground app via AccessibilityService -->
+12    <!-- Needed to query installed packages for the picker -->
+13    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+13-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:6:5-77
+13-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:6:22-74
+14    <!-- Needed to draw the blocking overlay above other apps -->
+15    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+15-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:8:5-78
+15-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:8:22-75
+16    <!-- Device admin — prevents casual uninstall -->
+17    <uses-permission android:name="android.permission.BIND_DEVICE_ADMIN" />
+17-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:10:5-76
+17-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:10:22-73
+18    <!-- Keep service alive -->
+19    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+19-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:12:5-77
+19-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:12:22-74
+20    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+20-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:13:5-81
+20-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:13:22-78
+21
+22    <permission
+22-->[androidx.core:core:1.13.1] /Users/ryan/.gradle/caches/transforms-4/8e78dd0e61f0c3085c8585dc85582661/transformed/core-1.13.1/AndroidManifest.xml:22:5-24:47
+23        android:name="com.arx.appblocker.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+23-->[androidx.core:core:1.13.1] /Users/ryan/.gradle/caches/transforms-4/8e78dd0e61f0c3085c8585dc85582661/transformed/core-1.13.1/AndroidManifest.xml:23:9-81
+24        android:protectionLevel="signature" />
+24-->[androidx.core:core:1.13.1] /Users/ryan/.gradle/caches/transforms-4/8e78dd0e61f0c3085c8585dc85582661/transformed/core-1.13.1/AndroidManifest.xml:24:9-44
+25
+26    <uses-permission android:name="com.arx.appblocker.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+26-->[androidx.core:core:1.13.1] /Users/ryan/.gradle/caches/transforms-4/8e78dd0e61f0c3085c8585dc85582661/transformed/core-1.13.1/AndroidManifest.xml:26:5-97
+26-->[androidx.core:core:1.13.1] /Users/ryan/.gradle/caches/transforms-4/8e78dd0e61f0c3085c8585dc85582661/transformed/core-1.13.1/AndroidManifest.xml:26:22-94
+27
+28    <application
+28-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:15:5-80:19
+29        android:allowBackup="false"
+29-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:16:9-36
+30        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+30-->[androidx.core:core:1.13.1] /Users/ryan/.gradle/caches/transforms-4/8e78dd0e61f0c3085c8585dc85582661/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
+31        android:debuggable="true"
+32        android:extractNativeLibs="false"
+33        android:icon="@mipmap/ic_launcher"
+33-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:17:9-43
+34        android:label="@string/app_name"
+34-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:18:9-41
+35        android:roundIcon="@mipmap/ic_launcher_round"
+35-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:19:9-54
+36        android:supportsRtl="true"
+36-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:20:9-35
+37        android:testOnly="true"
+38        android:theme="@style/Theme.AppBlocker" >
+38-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:21:9-48
+39
+40        <!-- ── Main activity ─────────────────────────────────────── -->
+41        <activity
+41-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:24:9-32:20
+42            android:name="com.arx.appblocker.ui.MainActivity"
+42-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:25:13-44
+43            android:exported="true"
+43-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:26:13-36
+44            android:launchMode="singleTask" >
+44-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:27:13-44
+45            <intent-filter>
+45-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:28:13-31:29
+46                <action android:name="android.intent.action.MAIN" />
+46-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:29:17-69
+46-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:29:25-66
+47
+48                <category android:name="android.intent.category.LAUNCHER" />
+48-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:30:17-77
+48-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:30:27-74
+49            </intent-filter>
+50        </activity>
+51
+52        <!-- ── Blocking overlay activity ─────────────────────────── -->
+53        <activity
+53-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:35:9-42:52
+54            android:name="com.arx.appblocker.ui.BlockingActivity"
+54-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:36:13-48
+55            android:excludeFromRecents="true"
+55-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:40:13-46
+56            android:exported="false"
+56-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:37:13-37
+57            android:launchMode="singleTask"
+57-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:38:13-44
+58            android:showOnLockScreen="false"
+58-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:41:13-45
+59            android:taskAffinity="com.arx.appblocker.blocking"
+59-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:39:13-63
+60            android:theme="@style/Theme.Blocker" />
+60-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:42:13-49
+61
+62        <!-- ── Accessibility Service ──────────────────────────────── -->
+63        <service
+63-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:45:9-56:19
+64            android:name="com.arx.appblocker.service.BlockerAccessibilityService"
+64-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:46:13-64
+65            android:exported="true"
+65-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:47:13-36
+66            android:label="@string/accessibility_service_label"
+66-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:48:13-64
+67            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" >
+67-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:49:13-79
+68            <intent-filter>
+68-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:50:13-52:29
+69                <action android:name="android.accessibilityservice.AccessibilityService" />
+69-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:51:17-92
+69-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:51:25-89
+70            </intent-filter>
+71
+72            <meta-data
+72-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:53:13-55:72
+73                android:name="android.accessibilityservice"
+73-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:54:17-60
+74                android:resource="@xml/accessibility_service_config" />
+74-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:55:17-69
+75        </service>
+76
+77        <!-- ── Device Admin Receiver ──────────────────────────────── -->
+78        <receiver
+78-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:59:9-69:20
+79            android:name="com.arx.appblocker.admin.BlockerDeviceAdminReceiver"
+79-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:60:13-61
+80            android:exported="true"
+80-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:61:13-36
+81            android:permission="android.permission.BIND_DEVICE_ADMIN" >
+81-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:62:13-70
+82            <meta-data
+82-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:63:13-65:65
+83                android:name="android.app.device_admin"
+83-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:64:17-56
+84                android:resource="@xml/device_admin_policies" />
+84-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:65:17-62
+85
+86            <intent-filter>
+86-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:66:13-68:29
+87                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+87-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:67:17-82
+87-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:67:25-79
+88            </intent-filter>
+89        </receiver>
+90
+91        <!-- ── Boot receiver ──────────────────────────────────────── -->
+92        <receiver
+92-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:72:9-78:20
+93            android:name="com.arx.appblocker.service.BootReceiver"
+93-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:73:13-49
+94            android:exported="true" >
+94-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:74:13-36
+95            <intent-filter>
+95-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:75:13-77:29
+96                <action android:name="android.intent.action.BOOT_COMPLETED" />
+96-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:76:17-79
+96-->/Users/ryan/arx/app/src/main/AndroidManifest.xml:76:25-76
+97            </intent-filter>
+98        </receiver>
+99
+100        <provider
+100-->[androidx.emoji2:emoji2:1.3.0] /Users/ryan/.gradle/caches/transforms-4/a5329db0e511b6a7789cf322e9d08f18/transformed/jetified-emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+101            android:name="androidx.startup.InitializationProvider"
+101-->[androidx.emoji2:emoji2:1.3.0] /Users/ryan/.gradle/caches/transforms-4/a5329db0e511b6a7789cf322e9d08f18/transformed/jetified-emoji2-1.3.0/AndroidManifest.xml:25:13-67
+102            android:authorities="com.arx.appblocker.androidx-startup"
+102-->[androidx.emoji2:emoji2:1.3.0] /Users/ryan/.gradle/caches/transforms-4/a5329db0e511b6a7789cf322e9d08f18/transformed/jetified-emoji2-1.3.0/AndroidManifest.xml:26:13-68
+103            android:exported="false" >
+103-->[androidx.emoji2:emoji2:1.3.0] /Users/ryan/.gradle/caches/transforms-4/a5329db0e511b6a7789cf322e9d08f18/transformed/jetified-emoji2-1.3.0/AndroidManifest.xml:27:13-37
+104            <meta-data
+104-->[androidx.emoji2:emoji2:1.3.0] /Users/ryan/.gradle/caches/transforms-4/a5329db0e511b6a7789cf322e9d08f18/transformed/jetified-emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+105                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+105-->[androidx.emoji2:emoji2:1.3.0] /Users/ryan/.gradle/caches/transforms-4/a5329db0e511b6a7789cf322e9d08f18/transformed/jetified-emoji2-1.3.0/AndroidManifest.xml:30:17-75
+106                android:value="androidx.startup" />
+106-->[androidx.emoji2:emoji2:1.3.0] /Users/ryan/.gradle/caches/transforms-4/a5329db0e511b6a7789cf322e9d08f18/transformed/jetified-emoji2-1.3.0/AndroidManifest.xml:31:17-49
+107            <meta-data
+107-->[androidx.lifecycle:lifecycle-process:2.6.2] /Users/ryan/.gradle/caches/transforms-4/60e5a67a166da73fc59a3ad2089c52d6/transformed/jetified-lifecycle-process-2.6.2/AndroidManifest.xml:29:13-31:52
+108                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+108-->[androidx.lifecycle:lifecycle-process:2.6.2] /Users/ryan/.gradle/caches/transforms-4/60e5a67a166da73fc59a3ad2089c52d6/transformed/jetified-lifecycle-process-2.6.2/AndroidManifest.xml:30:17-78
+109                android:value="androidx.startup" />
+109-->[androidx.lifecycle:lifecycle-process:2.6.2] /Users/ryan/.gradle/caches/transforms-4/60e5a67a166da73fc59a3ad2089c52d6/transformed/jetified-lifecycle-process-2.6.2/AndroidManifest.xml:31:17-49
+110            <meta-data
+110-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+111                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+111-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+112                android:value="androidx.startup" />
+112-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+113        </provider>
+114
+115        <receiver
+115-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+116            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+116-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+117            android:directBootAware="false"
+117-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+118            android:enabled="true"
+118-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+119            android:exported="true"
+119-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+120            android:permission="android.permission.DUMP" >
+120-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+121            <intent-filter>
+121-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+122                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+122-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+122-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+123            </intent-filter>
+124            <intent-filter>
+124-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+125                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+125-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+125-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+126            </intent-filter>
+127            <intent-filter>
+127-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+128                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+128-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+128-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+129            </intent-filter>
+130            <intent-filter>
+130-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+131                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+131-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+131-->[androidx.profileinstaller:profileinstaller:1.3.1] /Users/ryan/.gradle/caches/transforms-4/f70eebe9836a6969b92205082dff0f93/transformed/jetified-profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+132            </intent-filter>
+133        </receiver>
+134    </application>
+135
+136</manifest>
