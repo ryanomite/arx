@@ -12,6 +12,10 @@
         "source": "/Users/ryan/.gradle/daemon/8.6/com.arx.appblocker.app-main-34:/layout/activity_blocking.xml"
     },
     {
+        "merged": "com.arx.appblocker.app-debug-32:/layout_activity_main.xml.flat",
+        "source": "com.arx.appblocker.app-main-34:/layout/activity_main.xml"
+    },
+    {
         "merged": "/Users/ryan/.gradle/daemon/8.6/com.arx.appblocker.app-debug-32:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
         "source": "/Users/ryan/.gradle/daemon/8.6/com.arx.appblocker.app-main-34:/mipmap-anydpi-v26/ic_launcher_round.xml"
     },
@@ -20,16 +24,16 @@
         "source": "/Users/ryan/.gradle/daemon/8.6/com.arx.appblocker.app-main-34:/mipmap-anydpi-v26/ic_launcher.xml"
     },
     {
-        "merged": "com.arx.appblocker.app-debug-32:/drawable_ic_launcher_foreground.xml.flat",
-        "source": "com.arx.appblocker.app-main-34:/drawable/ic_launcher_foreground.xml"
-    },
-    {
         "merged": "/Users/ryan/.gradle/daemon/8.6/com.arx.appblocker.app-debug-32:/xml_accessibility_service_config.xml.flat",
         "source": "/Users/ryan/.gradle/daemon/8.6/com.arx.appblocker.app-main-34:/xml/accessibility_service_config.xml"
     },
     {
         "merged": "/Users/ryan/.gradle/daemon/8.6/com.arx.appblocker.app-debug-32:/drawable_ic_launcher_foreground.xml.flat",
         "source": "/Users/ryan/.gradle/daemon/8.6/com.arx.appblocker.app-main-34:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "com.arx.appblocker.app-debug-32:/layout_item_blocked_app.xml.flat",
+        "source": "com.arx.appblocker.app-main-34:/layout/item_blocked_app.xml"
     },
     {
         "merged": "/Users/ryan/.gradle/daemon/8.6/com.arx.appblocker.app-debug-32:/layout_item_blocked_app.xml.flat",

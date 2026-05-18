@@ -3094,6 +3094,7 @@ id autoCompleteToEnd
 id autoCompleteToStart
 id banner_accessibility
 id banner_admin
+id banner_unlock
 id barrier
 id baseline
 id beginOnFirstDraw
@@ -3102,9 +3103,14 @@ id blocking
 id bottom
 id bounce
 id btn_add_app
+id btn_add_screen
 id btn_enable_accessibility
 id btn_enable_admin
 id btn_go_home
+id btn_lock_now
+id btn_remove
+id btn_set_password
+id btn_unlock
 id buttonPanel
 id cancel_button
 id center
@@ -3352,6 +3358,7 @@ id right_side
 id rounded
 id row_index_key
 id rv_blocked_apps
+id rv_blocked_screens
 id save_non_transition_alpha
 id save_overlay_view
 id sawtooth

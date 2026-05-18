@@ -1,76 +1,161 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:layout_height="match_parent">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Arx"
-        android:textSize="28sp"
-        android:textStyle="bold"
-        android:fontFamily="sans-serif"
-        android:letterSpacing="0.1"
-        android:textColor="@color/lime_primary"
-        android:layout_marginBottom="12dp" />
-
-    <!-- Status banners -->
-    <TextView
-        android:id="@+id/banner_admin"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="8dp"
-        android:background="#FFF3CD"
-        android:textColor="#856404"
-        android:layout_marginBottom="8dp" />
+        android:orientation="vertical"
+        android:padding="16dp">
 
-    <TextView
-        android:id="@+id/banner_accessibility"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="8dp"
-        android:background="#FFF3CD"
-        android:textColor="#856404"
-        android:layout_marginBottom="8dp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Arx"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif"
+            android:letterSpacing="0.1"
+            android:textColor="@color/lime_primary"
+            android:layout_marginBottom="12dp" />
 
-    <!-- Setup buttons -->
-    <Button
-        android:id="@+id/btn_enable_admin"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Enable Device Admin (prevents uninstall)"
-        android:layout_marginBottom="8dp" />
+        <!-- Status banners -->
+        <TextView
+            android:id="@+id/banner_admin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="8dp"
+            android:background="#FFF3CD"
+            android:textColor="#856404"
+            android:layout_marginBottom="8dp" />
 
-    <Button
-        android:id="@+id/btn_enable_accessibility"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Enable Blocking Service (Accessibility)"
-        android:layout_marginBottom="16dp" />
+        <TextView
+            android:id="@+id/banner_accessibility"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="8dp"
+            android:background="#FFF3CD"
+            android:textColor="#856404"
+            android:layout_marginBottom="8dp" />
 
-    <!-- Blocked app list -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Blocked Apps (permanent — cannot be removed)"
-        android:textStyle="bold"
-        android:fontFamily="sans-serif"
-        android:textColor="@color/white"
-        android:layout_marginBottom="8dp" />
+        <!-- Setup buttons -->
+        <Button
+            android:id="@+id/btn_enable_admin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Enable Device Admin (prevents uninstall)"
+            android:layout_marginBottom="8dp" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rv_blocked_apps"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
+        <Button
+            android:id="@+id/btn_enable_accessibility"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Enable Blocking Service (Accessibility)"
+            android:layout_marginBottom="16dp" />
 
-    <Button
-        android:id="@+id/btn_add_app"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="+ Block an App"
-        android:layout_marginTop="12dp" />
+        <!-- ── Password / Unlock section ───────────────────────── -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Password Override"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif"
+            android:textColor="@color/white"
+            android:layout_marginBottom="4dp" />
 
-</LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Set a 20+ character password to unlock all blocks for 5 minutes. Must be typed — paste is rejected."
+            android:textSize="12sp"
+            android:textColor="#AAAAAA"
+            android:layout_marginBottom="8dp" />
+
+        <!-- Unlock countdown banner (visible only while unlocked) -->
+        <TextView
+            android:id="@+id/banner_unlock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="10dp"
+            android:background="#1B5E20"
+            android:textColor="#A5D6A7"
+            android:textStyle="bold"
+            android:visibility="gone"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btn_set_password"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Set Password"
+            android:layout_marginBottom="4dp" />
+
+        <Button
+            android:id="@+id/btn_unlock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Unlock for 5 minutes"
+            android:visibility="gone"
+            android:layout_marginBottom="4dp" />
+
+        <Button
+            android:id="@+id/btn_lock_now"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Lock Now"
+            android:visibility="gone"
+            android:layout_marginBottom="16dp" />
+
+        <!-- ── Blocked app list ────────────────────────────────── -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Blocked Apps"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif"
+            android:textColor="@color/white"
+            android:layout_marginBottom="8dp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_blocked_apps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false" />
+
+        <Button
+            android:id="@+id/btn_add_app"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+ Block an App"
+            android:layout_marginTop="8dp" />
+
+        <!-- ── Blocked screens section ────────────────────────── -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Blocked Settings Screens"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif"
+            android:textColor="@color/white"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_blocked_screens"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false" />
+
+        <Button
+            android:id="@+id/btn_add_screen"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+ Block a Settings Screen"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="16dp" />
+
+    </LinearLayout>
+
+</ScrollView>

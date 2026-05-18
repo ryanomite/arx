@@ -1,11 +1,11 @@
 # Arx
 
-Arx is an Android app that blocks selected apps from opening on the device. It is designed to make spur-of-the-moment app access harder by combining two Android mechanisms:
+Arx is a simple Android app that blocks selected apps and settings from opening on the device. It is designed to make spur-of-the-moment app access harder by combining two Android mechanisms:
 
 - An Accessibility Service watches for foreground app changes.
 - A Device Admin receiver adds uninstall friction so the app cannot be casually removed from Settings.
 
-When a blocked package or blocked Settings screen is detected, Arx immediately launches a blocking screen. The blocking screen is intentionally minimal and only offers a way to go Home.
+When a blocked package or blocked Settings screen is detected, Arx immediately launches a blocking screen. 
 
 ## How it works
 
@@ -48,14 +48,14 @@ After installing the APK:
 5. Set that DNS or VPN as your device's always-on protection where supported.
 6. In Arx, add the apps you want blocked.
 7. In Arx, add blocked Settings screens for `VPN`, `Private DNS`, and `Accessibility`.
-8. Set a 20+ character password so temporary overrides require a deliberate manual re-entry.
+8. Set a 20+ character password so temporary overrides require a deliberate manual re-entry. 
 
 ## Suggested path
 
 For a workable real-world setup:
 
-1. Find a private DNS or VPN that blocks unwanted sites.
+1. Find a private DNS or VPN that blocks unwanted sites (like one-one-one-one or OpenDNS)
 2. Configure the device to use that DNS or VPN in an always-on configuration.
-3. Use Arx to block the relevant apps.
+3. Use Arx to block any relevant apps.
 4. Use Arx to block the relevant Settings screens, especially `VPN`, `Private DNS`, and `Accessibility`.
-5. Set a long password in Arx so disabling blocks requires a deliberate 5-minute override.
+5. Set a long password in Arx so disabling blocks requires a deliberate 5-minute override. For better accountability, store that password in a location that's not immediately accessible... so retrieving it requires some intent.

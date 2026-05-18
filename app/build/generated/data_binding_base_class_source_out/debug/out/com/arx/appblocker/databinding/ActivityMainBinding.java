@@ -5,7 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -19,7 +19,7 @@ import java.lang.String;
 
 public final class ActivityMainBinding implements ViewBinding {
   @NonNull
-  private final LinearLayout rootView;
+  private final ScrollView rootView;
 
   @NonNull
   public final TextView bannerAccessibility;
@@ -28,7 +28,13 @@ public final class ActivityMainBinding implements ViewBinding {
   public final TextView bannerAdmin;
 
   @NonNull
+  public final TextView bannerUnlock;
+
+  @NonNull
   public final Button btnAddApp;
+
+  @NonNull
+  public final Button btnAddScreen;
 
   @NonNull
   public final Button btnEnableAccessibility;
@@ -37,24 +43,44 @@ public final class ActivityMainBinding implements ViewBinding {
   public final Button btnEnableAdmin;
 
   @NonNull
+  public final Button btnLockNow;
+
+  @NonNull
+  public final Button btnSetPassword;
+
+  @NonNull
+  public final Button btnUnlock;
+
+  @NonNull
   public final RecyclerView rvBlockedApps;
 
-  private ActivityMainBinding(@NonNull LinearLayout rootView, @NonNull TextView bannerAccessibility,
-      @NonNull TextView bannerAdmin, @NonNull Button btnAddApp,
-      @NonNull Button btnEnableAccessibility, @NonNull Button btnEnableAdmin,
-      @NonNull RecyclerView rvBlockedApps) {
+  @NonNull
+  public final RecyclerView rvBlockedScreens;
+
+  private ActivityMainBinding(@NonNull ScrollView rootView, @NonNull TextView bannerAccessibility,
+      @NonNull TextView bannerAdmin, @NonNull TextView bannerUnlock, @NonNull Button btnAddApp,
+      @NonNull Button btnAddScreen, @NonNull Button btnEnableAccessibility,
+      @NonNull Button btnEnableAdmin, @NonNull Button btnLockNow, @NonNull Button btnSetPassword,
+      @NonNull Button btnUnlock, @NonNull RecyclerView rvBlockedApps,
+      @NonNull RecyclerView rvBlockedScreens) {
     this.rootView = rootView;
     this.bannerAccessibility = bannerAccessibility;
     this.bannerAdmin = bannerAdmin;
+    this.bannerUnlock = bannerUnlock;
     this.btnAddApp = btnAddApp;
+    this.btnAddScreen = btnAddScreen;
     this.btnEnableAccessibility = btnEnableAccessibility;
     this.btnEnableAdmin = btnEnableAdmin;
+    this.btnLockNow = btnLockNow;
+    this.btnSetPassword = btnSetPassword;
+    this.btnUnlock = btnUnlock;
     this.rvBlockedApps = rvBlockedApps;
+    this.rvBlockedScreens = rvBlockedScreens;
   }
 
   @Override
   @NonNull
-  public LinearLayout getRoot() {
+  public ScrollView getRoot() {
     return rootView;
   }
 
@@ -91,9 +117,21 @@ public final class ActivityMainBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.banner_unlock;
+      TextView bannerUnlock = ViewBindings.findChildViewById(rootView, id);
+      if (bannerUnlock == null) {
+        break missingId;
+      }
+
       id = R.id.btn_add_app;
       Button btnAddApp = ViewBindings.findChildViewById(rootView, id);
       if (btnAddApp == null) {
+        break missingId;
+      }
+
+      id = R.id.btn_add_screen;
+      Button btnAddScreen = ViewBindings.findChildViewById(rootView, id);
+      if (btnAddScreen == null) {
         break missingId;
       }
 
@@ -109,14 +147,39 @@ public final class ActivityMainBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.btn_lock_now;
+      Button btnLockNow = ViewBindings.findChildViewById(rootView, id);
+      if (btnLockNow == null) {
+        break missingId;
+      }
+
+      id = R.id.btn_set_password;
+      Button btnSetPassword = ViewBindings.findChildViewById(rootView, id);
+      if (btnSetPassword == null) {
+        break missingId;
+      }
+
+      id = R.id.btn_unlock;
+      Button btnUnlock = ViewBindings.findChildViewById(rootView, id);
+      if (btnUnlock == null) {
+        break missingId;
+      }
+
       id = R.id.rv_blocked_apps;
       RecyclerView rvBlockedApps = ViewBindings.findChildViewById(rootView, id);
       if (rvBlockedApps == null) {
         break missingId;
       }
 
-      return new ActivityMainBinding((LinearLayout) rootView, bannerAccessibility, bannerAdmin,
-          btnAddApp, btnEnableAccessibility, btnEnableAdmin, rvBlockedApps);
+      id = R.id.rv_blocked_screens;
+      RecyclerView rvBlockedScreens = ViewBindings.findChildViewById(rootView, id);
+      if (rvBlockedScreens == null) {
+        break missingId;
+      }
+
+      return new ActivityMainBinding((ScrollView) rootView, bannerAccessibility, bannerAdmin,
+          bannerUnlock, btnAddApp, btnAddScreen, btnEnableAccessibility, btnEnableAdmin, btnLockNow,
+          btnSetPassword, btnUnlock, rvBlockedApps, rvBlockedScreens);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

@@ -4,6 +4,7 @@ package com.arx.appblocker.databinding;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
@@ -20,10 +21,15 @@ public final class ItemBlockedAppBinding implements ViewBinding {
   private final LinearLayout rootView;
 
   @NonNull
+  public final Button btnRemove;
+
+  @NonNull
   public final TextView tvPackageName;
 
-  private ItemBlockedAppBinding(@NonNull LinearLayout rootView, @NonNull TextView tvPackageName) {
+  private ItemBlockedAppBinding(@NonNull LinearLayout rootView, @NonNull Button btnRemove,
+      @NonNull TextView tvPackageName) {
     this.rootView = rootView;
+    this.btnRemove = btnRemove;
     this.tvPackageName = tvPackageName;
   }
 
@@ -54,13 +60,19 @@ public final class ItemBlockedAppBinding implements ViewBinding {
     // This is done to optimize the compiled bytecode for size and performance.
     int id;
     missingId: {
+      id = R.id.btn_remove;
+      Button btnRemove = ViewBindings.findChildViewById(rootView, id);
+      if (btnRemove == null) {
+        break missingId;
+      }
+
       id = R.id.tv_package_name;
       TextView tvPackageName = ViewBindings.findChildViewById(rootView, id);
       if (tvPackageName == null) {
         break missingId;
       }
 
-      return new ItemBlockedAppBinding((LinearLayout) rootView, tvPackageName);
+      return new ItemBlockedAppBinding((LinearLayout) rootView, btnRemove, tvPackageName);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));
