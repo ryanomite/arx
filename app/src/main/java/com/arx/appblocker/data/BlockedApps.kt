@@ -29,6 +29,14 @@ object BlockedApps {
     fun contains(context: Context, packageName: String): Boolean =
         getAll(context).contains(packageName)
 
+    /** Removes a package. Only call this while [AuthManager.isUnlocked] is true. */
+    fun remove(context: Context, packageName: String) {
+        val current = getAll(context).toMutableSet()
+        if (current.remove(packageName.trim())) {
+            prefs(context).edit { putString(KEY_LIST, current.joinToString(SEPARATOR)) }
+        }
+    }
+
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 }

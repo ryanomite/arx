@@ -13,4 +13,14 @@
         android:textSize="14sp"
         android:fontFamily="monospace" />
 
+    <Button
+        android:id="@+id/btn_remove"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Remove"
+        android:textSize="12sp"
+        android:visibility="gone"
+        style="@style/Widget.AppCompat.Button.Borderless"
+        android:textColor="#FF5252" />
+
 </LinearLayout>

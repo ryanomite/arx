@@ -45,6 +45,16 @@ object BlockedScreens {
         }
     }
 
+    /** Removes a rule. Only call this while [AuthManager.isUnlocked] is true. */
+    fun remove(context: Context, rule: ScreenRule) {
+        val current = getAll(context).toMutableList()
+        if (current.remove(rule)) {
+            prefs(context).edit {
+                putString(KEY_LIST, current.joinToString(ROW_SEP) { it.toString() })
+            }
+        }
+    }
+
     /**
      * Returns true if any stored rule matches both the given package name and
      * the given window title (case-insensitive keyword contains check).

@@ -3,6 +3,7 @@ package com.arx.appblocker.service
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.view.accessibility.AccessibilityEvent
+import com.arx.appblocker.data.AuthManager
 import com.arx.appblocker.data.BlockedApps
 import com.arx.appblocker.data.BlockedScreens
 import com.arx.appblocker.ui.BlockingActivity
@@ -15,6 +16,9 @@ class BlockerAccessibilityService : AccessibilityService() {
 
         // Never block ourselves
         if (pkg == packageName) return
+
+        // Skip all blocking during the 5-minute unlock window
+        if (AuthManager.isUnlocked(this)) return
 
         val shouldBlock = BlockedApps.contains(this, pkg) ||
             run {
