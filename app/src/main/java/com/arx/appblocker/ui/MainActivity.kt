@@ -283,6 +283,7 @@ class MainActivity : AppCompatActivity() {
         val suggestions = arrayOf(
             "VPN  (com.android.settings)",
             "Private DNS  (com.android.settings)",
+            "Accessibility  (com.android.settings)",
             "Custom…"
         )
         AlertDialog.Builder(this)
@@ -291,7 +292,8 @@ class MainActivity : AppCompatActivity() {
                 when (which) {
                     0 -> addScreenRule("com.android.settings", "VPN")
                     1 -> addScreenRule("com.android.settings", "Private DNS")
-                    2 -> showCustomScreenDialog()
+                    2 -> addScreenRule("com.android.settings", "Accessibility")
+                    3 -> showCustomScreenDialog()
                 }
             }
             .setNegativeButton("Cancel", null)

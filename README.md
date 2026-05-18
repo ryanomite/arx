@@ -5,13 +5,15 @@ Arx is an Android app that blocks selected apps from opening on the device. It i
 - An Accessibility Service watches for foreground app changes.
 - A Device Admin receiver adds uninstall friction so the app cannot be casually removed from Settings.
 
-When a blocked package is detected, Arx immediately launches a blocking screen. The blocking screen is intentionally minimal and only offers a way to go Home.
+When a blocked package or blocked Settings screen is detected, Arx immediately launches a blocking screen. The blocking screen is intentionally minimal and only offers a way to go Home.
 
 ## How it works
 
-Arx keeps an append-only list of blocked package names, such as `com.facebook.katana`. Packages can be added from the UI, but the app does not provide any removal flow.
+Arx keeps a list of blocked package names, such as `com.facebook.katana`, plus optional per-screen rules for Settings pages such as `VPN`, `Private DNS`, or `Accessibility` inside `com.android.settings`.
 
-At runtime, the Accessibility Service receives window-state change events and checks whether the foreground package is on the blocked list. If it is, Arx opens a full-screen blocking activity on top of the blocked app.
+At runtime, the Accessibility Service receives window-state change events and checks both the foreground package and the visible window title. If a blocked app or blocked Settings screen is detected, Arx opens a full-screen blocking activity on top of it.
+
+Arx also supports an optional password override. Once a 20+ character password is set, you can manually type it to unlock all blocks for 5 minutes. During that window, blocks can be removed and the password can be changed.
 
 Device Admin is included to make uninstalling the app more difficult without first disabling admin in Settings. This is not the same as Device Owner and does not make the app impossible to remove, but it does add a meaningful step.
 
@@ -21,6 +23,8 @@ Arx is intended as a friction tool, not a perfect enforcement layer.
 
 - The Accessibility Service can still be disabled by someone who knows where to look in Settings.
 - The app can still be removed with ADB.
+- Screen-specific blocking depends on the Settings page title text exposed through Accessibility events, so OEM-customized Settings apps may need custom keywords.
+- The password override rejects paste-like input by clearing multi-character inserts, but this is still a heuristic rather than a cryptographic guarantee of human typing.
 - This project does not use root, Device Owner, or enterprise MDM features.
 
 ## Build
@@ -40,8 +44,18 @@ After installing the APK:
 1. Open Arx.
 2. Enable Device Admin when prompted.
 3. Enable the Accessibility Service in Android settings.
-4. Add packages to the blocked list.
+4. Configure a private DNS or VPN that blocks the sites you want to avoid, for example one.one.one.one or OpenDNS.
+5. Set that DNS or VPN as your device's always-on protection where supported.
+6. In Arx, add the apps you want blocked.
+7. In Arx, add blocked Settings screens for `VPN`, `Private DNS`, and `Accessibility`.
+8. Set a 20+ character password so temporary overrides require a deliberate manual re-entry.
 
-## Project branding
+## Suggested path
 
-Arx uses a lime green and white visual identity with a Roman gate icon to represent a hardened entry point. The UI uses a modern sans-serif style.
+For a workable real-world setup:
+
+1. Find a private DNS or VPN that blocks unwanted sites.
+2. Configure the device to use that DNS or VPN in an always-on configuration.
+3. Use Arx to block the relevant apps.
+4. Use Arx to block the relevant Settings screens, especially `VPN`, `Private DNS`, and `Accessibility`.
+5. Set a long password in Arx so disabling blocks requires a deliberate 5-minute override.
