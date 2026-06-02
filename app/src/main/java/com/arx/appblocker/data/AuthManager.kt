@@ -10,10 +10,13 @@ object AuthManager {
     private const val PREFS_NAME      = "arx_auth"
     private const val KEY_HASH        = "pw_hash"
     private const val KEY_SALT        = "pw_salt"
-    private const val KEY_UNLOCK_UNTIL = "unlock_until"
 
-    /** 5-minute unlock window. */
-    const val UNLOCK_DURATION_MS = 5 * 60 * 1000L
+    /** Wait 10 minutes after password entry, then unlock indefinitely. */
+    const val UNLOCK_WAIT_DURATION_MS = 10 * 60 * 1000L
+
+    // In-memory only: survives while app process is alive, resets on app/phone restart.
+    private var unlockWaitStartMs: Long? = null
+    private var unlockedUntilRestart = false
 
     /**
      * Minimum total elapsed time (ms) to accept a password entry.
@@ -41,26 +44,33 @@ object AuthManager {
         return hash(raw, salt) == stored
     }
 
-    /** Marks the app as unlocked for [UNLOCK_DURATION_MS] milliseconds. */
-    fun unlock(context: Context) {
-        prefs(context).edit {
-            putLong(KEY_UNLOCK_UNTIL, System.currentTimeMillis() + UNLOCK_DURATION_MS)
-        }
+    /** Starts the wait period before unlocking. */
+    fun beginUnlockWait() {
+        unlockWaitStartMs = System.currentTimeMillis()
+        unlockedUntilRestart = false
     }
 
     fun isUnlocked(context: Context): Boolean {
-        val until = prefs(context).getLong(KEY_UNLOCK_UNTIL, 0L)
-        return System.currentTimeMillis() < until
+        promoteIfWaitElapsed()
+        return unlockedUntilRestart
     }
 
-    /** Milliseconds remaining in the current unlock window (0 if locked). */
-    fun remainingMs(context: Context): Long {
-        val until = prefs(context).getLong(KEY_UNLOCK_UNTIL, 0L)
-        return maxOf(0L, until - System.currentTimeMillis())
+    fun isUnlockPending(context: Context): Boolean {
+        promoteIfWaitElapsed()
+        return unlockWaitStartMs != null
+    }
+
+    /** Milliseconds remaining until permanent unlock begins (0 when none pending). */
+    fun remainingWaitMs(context: Context): Long {
+        promoteIfWaitElapsed()
+        val start = unlockWaitStartMs ?: return 0L
+        val elapsed = System.currentTimeMillis() - start
+        return maxOf(0L, UNLOCK_WAIT_DURATION_MS - elapsed)
     }
 
     fun lock(context: Context) {
-        prefs(context).edit { remove(KEY_UNLOCK_UNTIL) }
+        unlockWaitStartMs = null
+        unlockedUntilRestart = false
     }
 
     // ── internals ──────────────────────────────────────────────────────────────
@@ -75,6 +85,15 @@ object AuthManager {
         val md    = MessageDigest.getInstance("SHA-256")
         val input = (salt + raw).toByteArray(Charsets.UTF_8)
         return md.digest(input).joinToString("") { "%02x".format(it) }
+    }
+
+    private fun promoteIfWaitElapsed() {
+        if (unlockedUntilRestart) return
+        val start = unlockWaitStartMs ?: return
+        if (System.currentTimeMillis() - start >= UNLOCK_WAIT_DURATION_MS) {
+            unlockWaitStartMs = null
+            unlockedUntilRestart = true
+        }
     }
 
     private fun prefs(context: Context) =

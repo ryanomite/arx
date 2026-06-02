@@ -13,7 +13,9 @@ Arx keeps a list of blocked package names, such as `com.facebook.katana`, plus o
 
 At runtime, the Accessibility Service receives window-state change events and checks both the foreground package and the visible window title. If a blocked app or blocked Settings screen is detected, Arx opens a full-screen blocking activity on top of it.
 
-Arx also supports an optional password override. Once a 20+ character password is set, you can manually type it to unlock all blocks for 5 minutes. During that window, blocks can be removed and the password can be changed.
+Arx also supports an optional password override with a deliberate delay. Once a 20+ character password is set, manually typing it starts a 10-minute waiting period. After that delay completes, blocks are unlocked until the app process or phone is restarted.
+
+The delayed unlock is intentional behavior for impulse control: if the waiting period is longer than the urge, the urge often passes before access is restored.
 
 Device Admin is included to make uninstalling the app more difficult without first disabling admin in Settings. This is not the same as Device Owner and does not make the app impossible to remove, but it does add a meaningful step.
 
@@ -25,6 +27,7 @@ Arx is intended as a friction tool, not a perfect enforcement layer.
 - The app can still be removed with ADB.
 - Screen-specific blocking depends on the Settings page title text exposed through Accessibility events, so OEM-customized Settings apps may need custom keywords.
 - The password override rejects paste-like input by clearing multi-character inserts, but this is still a heuristic rather than a cryptographic guarantee of human typing.
+- Unlock-until-restart state is kept in memory and is reset by process death/restart (including normal app restarts and device reboot).
 - This project does not use root, Device Owner, or enterprise MDM features.
 
 ## Build
@@ -48,7 +51,7 @@ After installing the APK:
 5. Set that DNS or VPN as your device's always-on protection where supported.
 6. In Arx, add the apps you want blocked.
 7. In Arx, add blocked Settings screens for `VPN`, `Private DNS`, and `Accessibility`.
-8. Set a 20+ character password so temporary overrides require a deliberate manual re-entry. 
+8. Set a 20+ character password so overrides require deliberate manual re-entry plus a 10-minute delay before unlock is active.
 
 ## Suggested path
 
@@ -58,4 +61,34 @@ For a workable real-world setup:
 2. Configure the device to use that DNS or VPN in an always-on configuration.
 3. Use Arx to block any relevant apps.
 4. Use Arx to block the relevant Settings screens, especially `VPN`, `Private DNS`, and `Accessibility`.
-5. Set a long password in Arx so disabling blocks requires a deliberate 5-minute override. For better accountability, store that password in a location that's not immediately accessible... so retrieving it requires some intent.
+5. Set a long password in Arx so disabling blocks requires a deliberate, delayed unlock. For better accountability, store that password in a location that's not immediately accessible so retrieving it requires intent.
+
+## App icon
+
+The launcher icon is a simple single-color key glyph to visually reinforce the idea of controlled access.
+
+## Google Play release ($0.99) checklist
+
+To publish this app as a paid app, complete these steps:
+
+1. Create and verify a Google Play Developer account.
+2. Create a new app in Play Console and set it as a paid app with price tier equivalent to $0.99 (pricing is managed by Google per region).
+3. Generate a release signing key and configure Play App Signing.
+4. Build a release AAB (`./gradlew bundleRelease`) and upload it to an internal testing track first.
+5. Prepare store listing assets: app name, short/full description, icon, screenshots, feature graphic, and category.
+6. Add a privacy policy URL and complete Data safety form.
+7. Complete App content declarations, especially around Accessibility usage and core functionality disclosure.
+8. Run pre-launch report and internal/closed testing; fix crashes/ANRs and policy warnings.
+9. Set countries/regions and distribution, then submit for review.
+
+## Is this app ready for Google Play?
+
+Not fully ready yet. Core functionality is in place, but Play readiness requires additional release and compliance work:
+
+- Policy/compliance: Accessibility apps are reviewed carefully; you need clear user disclosure, legitimate core use, and accurate declarations.
+- Release setup: no release signing/release bundle pipeline documented yet.
+- Store assets: screenshots, feature graphic, and polished listing copy are still needed.
+- Legal/meta: privacy policy and Data safety submission are required before production rollout.
+- Quality: run closed testing and verify behavior across OEM Settings variants before launch.
+
+Practical recommendation: target an internal test build first, then closed testing, then production once policy and listing materials are complete.

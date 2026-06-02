@@ -42,7 +42,7 @@ class MainActivity : AppCompatActivity() {
     private val countdownTick = object : Runnable {
         override fun run() {
             updateUnlockSection()
-            if (AuthManager.isUnlocked(this@MainActivity)) {
+            if (AuthManager.isUnlocked(this@MainActivity) || AuthManager.isUnlockPending(this@MainActivity)) {
                 handler.postDelayed(this, 1_000)
             }
         }
@@ -78,7 +78,9 @@ class MainActivity : AppCompatActivity() {
         adapter.updateList(BlockedApps.getAll(this).toMutableList())
         screensAdapter.updateList(BlockedScreens.getAll(this))
         updateUnlockSection()
-        if (AuthManager.isUnlocked(this)) handler.postDelayed(countdownTick, 1_000)
+        if (AuthManager.isUnlocked(this) || AuthManager.isUnlockPending(this)) {
+            handler.postDelayed(countdownTick, 1_000)
+        }
     }
 
     override fun onPause() {
@@ -107,19 +109,18 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateUnlockSection() {
         val hasPassword = AuthManager.hasPassword(this)
-        val unlocked    = AuthManager.isUnlocked(this)
+        val unlocked = AuthManager.isUnlocked(this)
+        val unlockPending = AuthManager.isUnlockPending(this)
 
         binding.btnSetPassword.text = if (hasPassword) "Change Password" else "Set Password"
         // "Change Password" is only shown while unlocked (guards against casual change)
         binding.btnSetPassword.visibility = if (!hasPassword || unlocked) View.VISIBLE else View.GONE
-        binding.btnUnlock.visibility      = if (hasPassword && !unlocked) View.VISIBLE else View.GONE
-        binding.btnLockNow.visibility     = if (unlocked) View.VISIBLE else View.GONE
+        binding.btnUnlock.visibility = if (hasPassword && !unlocked && !unlockPending) View.VISIBLE else View.GONE
+        binding.btnLockNow.visibility = if (unlocked || unlockPending) View.VISIBLE else View.GONE
 
         if (unlocked) {
-            val sec = (AuthManager.remainingMs(this) / 1_000).toInt()
             binding.bannerUnlock.visibility = View.VISIBLE
-            binding.bannerUnlock.text =
-                "🔓 UNLOCKED — editing allowed — %d:%02d remaining".format(sec / 60, sec % 60)
+            binding.bannerUnlock.text = "🔓 UNLOCKED — editing allowed until app or phone restart"
             adapter.setRemoveCallback { pkg ->
                 BlockedApps.remove(this, pkg)
                 adapter.updateList(BlockedApps.getAll(this).toMutableList())
@@ -128,11 +129,20 @@ class MainActivity : AppCompatActivity() {
                 BlockedScreens.remove(this, rule)
                 screensAdapter.updateList(BlockedScreens.getAll(this))
             }
+        } else if (unlockPending) {
+            val sec = (AuthManager.remainingWaitMs(this) / 1_000).toInt()
+            binding.bannerUnlock.visibility = View.VISIBLE
+            binding.bannerUnlock.text =
+                "⏳ WAITING — unlock in %d:%02d".format(sec / 60, sec % 60)
+            adapter.setRemoveCallback(null)
+            screensAdapter.setRemoveCallback(null)
+            adapter.updateList(BlockedApps.getAll(this).toMutableList())
+            screensAdapter.updateList(BlockedScreens.getAll(this))
         } else {
             binding.bannerUnlock.visibility = View.GONE
             adapter.setRemoveCallback(null)
             screensAdapter.setRemoveCallback(null)
-            // refresh in case expiry just happened
+            // refresh in case status just changed
             adapter.updateList(BlockedApps.getAll(this).toMutableList())
             screensAdapter.updateList(BlockedScreens.getAll(this))
         }
@@ -181,10 +191,10 @@ class MainActivity : AppCompatActivity() {
         attachPasteBlocker(et, onFirstKey = { firstKeyTime = System.currentTimeMillis() })
 
         AlertDialog.Builder(this)
-            .setTitle("Unlock for 5 minutes")
-            .setMessage("Type your password to temporarily disable blocking.")
+            .setTitle("Start 10-minute unlock wait")
+            .setMessage("Type your password to start a 10-minute wait. After that, blocking stays off until app/phone restart.")
             .setView(wrapEditText(et))
-            .setPositiveButton("Unlock") { _, _ ->
+            .setPositiveButton("Start Wait") { _, _ ->
                 val raw = et.text.toString()
                 when {
                     firstKeyTime == 0L ->
@@ -194,10 +204,10 @@ class MainActivity : AppCompatActivity() {
                     !AuthManager.checkPassword(this, raw) ->
                         toast("Incorrect password.")
                     else -> {
-                        AuthManager.unlock(this)
+                        AuthManager.beginUnlockWait()
                         updateUnlockSection()
                         handler.postDelayed(countdownTick, 1_000)
-                        toast("Unlocked for 5 minutes.")
+                        toast("10-minute wait started. Unlock will stay active until restart.")
                     }
                 }
             }

@@ -17,7 +17,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         // Never block ourselves
         if (pkg == packageName) return
 
-        // Skip all blocking during the 5-minute unlock window
+        // Skip all blocking once unlock is active
         if (AuthManager.isUnlocked(this)) return
 
         val shouldBlock = BlockedApps.contains(this, pkg) ||
