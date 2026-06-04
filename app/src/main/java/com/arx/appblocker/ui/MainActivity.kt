@@ -4,6 +4,7 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -17,17 +18,21 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.arx.appblocker.admin.BlockerDeviceAdminReceiver
 import com.arx.appblocker.data.AuthManager
 import com.arx.appblocker.data.BlockedApps
 import com.arx.appblocker.data.BlockedScreens
+import com.arx.appblocker.data.RequiredApps
 import com.arx.appblocker.databinding.ActivityMainBinding
+import com.arx.appblocker.service.RequiredAppMonitorService
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var adapter: BlockedAppsAdapter
+    private lateinit var requiredAdapter: BlockedAppsAdapter
     private lateinit var screensAdapter: BlockedScreensAdapter
 
     private val deviceAdminComponent by lazy {
@@ -59,11 +64,16 @@ class MainActivity : AppCompatActivity() {
         binding.rvBlockedApps.layoutManager = LinearLayoutManager(this)
         binding.rvBlockedApps.adapter = adapter
 
+        requiredAdapter = BlockedAppsAdapter(RequiredApps.getAll(this).toMutableList())
+        binding.rvRequiredApps.layoutManager = LinearLayoutManager(this)
+        binding.rvRequiredApps.adapter = requiredAdapter
+
         screensAdapter = BlockedScreensAdapter(BlockedScreens.getAll(this).toMutableList())
         binding.rvBlockedScreens.layoutManager = LinearLayoutManager(this)
         binding.rvBlockedScreens.adapter = screensAdapter
 
-        binding.btnAddApp.setOnClickListener { showAppPicker() }
+        binding.btnAddApp.setOnClickListener { showBlockAppPicker() }
+        binding.btnAddRequiredApp.setOnClickListener { showRequiredAppPicker() }
         binding.btnAddScreen.setOnClickListener { showScreenPicker() }
         binding.btnEnableAdmin.setOnClickListener { requestDeviceAdmin() }
         binding.btnEnableAccessibility.setOnClickListener { openAccessibilitySettings() }
@@ -76,7 +86,9 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         updateStatusBanners()
         adapter.updateList(BlockedApps.getAll(this).toMutableList())
+        requiredAdapter.updateList(RequiredApps.getAll(this).toMutableList())
         screensAdapter.updateList(BlockedScreens.getAll(this))
+        ensureRequiredAppMonitorRunning()
         updateUnlockSection()
         if (AuthManager.isUnlocked(this) || AuthManager.isUnlockPending(this)) {
             handler.postDelayed(countdownTick, 1_000)
@@ -125,6 +137,11 @@ class MainActivity : AppCompatActivity() {
                 BlockedApps.remove(this, pkg)
                 adapter.updateList(BlockedApps.getAll(this).toMutableList())
             }
+            requiredAdapter.setRemoveCallback { pkg ->
+                RequiredApps.remove(this, pkg)
+                requiredAdapter.updateList(RequiredApps.getAll(this).toMutableList())
+                ensureRequiredAppMonitorRunning()
+            }
             screensAdapter.setRemoveCallback { rule ->
                 BlockedScreens.remove(this, rule)
                 screensAdapter.updateList(BlockedScreens.getAll(this))
@@ -135,15 +152,19 @@ class MainActivity : AppCompatActivity() {
             binding.bannerUnlock.text =
                 "⏳ WAITING — unlock in %d:%02d".format(sec / 60, sec % 60)
             adapter.setRemoveCallback(null)
+            requiredAdapter.setRemoveCallback(null)
             screensAdapter.setRemoveCallback(null)
             adapter.updateList(BlockedApps.getAll(this).toMutableList())
+            requiredAdapter.updateList(RequiredApps.getAll(this).toMutableList())
             screensAdapter.updateList(BlockedScreens.getAll(this))
         } else {
             binding.bannerUnlock.visibility = View.GONE
             adapter.setRemoveCallback(null)
+            requiredAdapter.setRemoveCallback(null)
             screensAdapter.setRemoveCallback(null)
             // refresh in case status just changed
             adapter.updateList(BlockedApps.getAll(this).toMutableList())
+            requiredAdapter.updateList(RequiredApps.getAll(this).toMutableList())
             screensAdapter.updateList(BlockedScreens.getAll(this))
         }
     }
@@ -251,6 +272,8 @@ class MainActivity : AppCompatActivity() {
         EditText(this).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             hint = "Password (20+ characters)"
+            setTextColor(Color.BLACK)
+            setHintTextColor(Color.DKGRAY)
         }
 
     private fun wrapEditText(et: EditText): LinearLayout =
@@ -264,7 +287,30 @@ class MainActivity : AppCompatActivity() {
 
     // ── app picker ─────────────────────────────────────────────────────────────
 
-    private fun showAppPicker() {
+    private fun showBlockAppPicker() {
+        showAppPickerDialog(
+            title = "Select app to block",
+            onPackageSelected = { pkg ->
+                BlockedApps.add(this, pkg)
+                adapter.updateList(BlockedApps.getAll(this).toMutableList())
+                Toast.makeText(this, "Blocked: $pkg", Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
+
+    private fun showRequiredAppPicker() {
+        showAppPickerDialog(
+            title = "Select VPN app to require",
+            onPackageSelected = { pkg ->
+                RequiredApps.add(this, pkg)
+                requiredAdapter.updateList(RequiredApps.getAll(this).toMutableList())
+                ensureRequiredAppMonitorRunning()
+                Toast.makeText(this, "Required VPN app: $pkg", Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
+
+    private fun showAppPickerDialog(title: String, onPackageSelected: (String) -> Unit) {
         val pm = packageManager
         val installedApps = pm.getInstalledApplications(0)
             .filter { it.flags and ApplicationInfo.FLAG_SYSTEM == 0 || allowSystemApp(it.packageName) }
@@ -272,20 +318,54 @@ class MainActivity : AppCompatActivity() {
 
         val labels   = installedApps.map { pm.getApplicationLabel(it).toString() }.toTypedArray()
         val packages = installedApps.map { it.packageName }
+        val options = labels + arrayOf("Custom...")
 
         AlertDialog.Builder(this)
-            .setTitle("Select app to block")
-            .setItems(labels) { _, which ->
-                val pkg = packages[which]
-                BlockedApps.add(this, pkg)
-                adapter.updateList(BlockedApps.getAll(this).toMutableList())
-                Toast.makeText(this, "Blocked: $pkg", Toast.LENGTH_SHORT).show()
+            .setTitle(title)
+            .setItems(options) { _, which ->
+                if (which == packages.size) {
+                    showCustomPackageDialog(onPackageSelected)
+                } else {
+                    onPackageSelected(packages[which])
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun showCustomPackageDialog(onPackageSelected: (String) -> Unit) {
+        val et = EditText(this).apply {
+            hint = "Package name (e.g. com.reddit.frontpage)"
+            setTextColor(Color.BLACK)
+            setHintTextColor(Color.DKGRAY)
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("Custom package")
+            .setMessage("Enter a package name to block an app or require a VPN app that is not installed yet.")
+            .setView(wrapEditText(et))
+            .setPositiveButton("Add") { _, _ ->
+                val pkg = et.text.toString().trim()
+                if (pkg.isBlank()) {
+                    toast("Package name is required.")
+                } else {
+                    onPackageSelected(pkg)
+                }
             }
             .setNegativeButton("Cancel", null)
             .show()
     }
 
     private fun allowSystemApp(pkg: String) = false
+
+    private fun ensureRequiredAppMonitorRunning() {
+        val intent = Intent(this, RequiredAppMonitorService::class.java)
+        if (RequiredApps.getAll(this).isEmpty()) {
+            stopService(intent)
+            return
+        }
+        ContextCompat.startForegroundService(this, intent)
+    }
 
     // ── screen picker ──────────────────────────────────────────────────────────
 
@@ -321,8 +401,16 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(48, 24, 48, 0)
         }
-        val etPkg     = EditText(this).apply { hint = "Package (e.g. com.android.settings)" }
-        val etKeyword = EditText(this).apply { hint = "Window title keyword (e.g. VPN)" }
+        val etPkg = EditText(this).apply {
+            hint = "Package (e.g. com.android.settings)"
+            setTextColor(Color.BLACK)
+            setHintTextColor(Color.DKGRAY)
+        }
+        val etKeyword = EditText(this).apply {
+            hint = "Window title keyword (e.g. VPN)"
+            setTextColor(Color.BLACK)
+            setHintTextColor(Color.DKGRAY)
+        }
         layout.addView(etPkg)
         layout.addView(etKeyword)
 

@@ -32,10 +32,6 @@
         "source": "/Users/ryan/.gradle/daemon/8.6/com.arx.appblocker.app-main-34:/drawable/ic_launcher_foreground.xml"
     },
     {
-        "merged": "com.arx.appblocker.app-debug-32:/layout_item_blocked_app.xml.flat",
-        "source": "com.arx.appblocker.app-main-34:/layout/item_blocked_app.xml"
-    },
-    {
         "merged": "/Users/ryan/.gradle/daemon/8.6/com.arx.appblocker.app-debug-32:/layout_item_blocked_app.xml.flat",
         "source": "/Users/ryan/.gradle/daemon/8.6/com.arx.appblocker.app-main-34:/layout/item_blocked_app.xml"
     }

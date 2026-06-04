@@ -3103,9 +3103,11 @@ id blocking
 id bottom
 id bounce
 id btn_add_app
+id btn_add_required_app
 id btn_add_screen
 id btn_enable_accessibility
 id btn_enable_admin
+id btn_enable_mdm
 id btn_go_home
 id btn_lock_now
 id btn_remove
@@ -3359,6 +3361,7 @@ id rounded
 id row_index_key
 id rv_blocked_apps
 id rv_blocked_screens
+id rv_required_apps
 id save_non_transition_alpha
 id save_overlay_view
 id sawtooth
@@ -4254,6 +4257,8 @@ style ShapeAppearanceOverlay_MaterialComponents_MaterialCalendar_Day
 style ShapeAppearanceOverlay_MaterialComponents_MaterialCalendar_Window_Fullscreen
 style ShapeAppearanceOverlay_MaterialComponents_MaterialCalendar_Year
 style ShapeAppearanceOverlay_MaterialComponents_TextInputLayout_FilledBox
+style TextAppearance_AppBlocker_AlertDialog_Body
+style TextAppearance_AppBlocker_AlertDialog_Title
 style TextAppearance_AppCompat
 style TextAppearance_AppCompat_Body1
 style TextAppearance_AppCompat_Body2
@@ -4481,6 +4486,7 @@ style Theme_MaterialComponents_Light_NoActionBar
 style Theme_MaterialComponents_Light_NoActionBar_Bridge
 style Theme_MaterialComponents_NoActionBar
 style Theme_MaterialComponents_NoActionBar_Bridge
+style ThemeOverlay_AppBlocker_AlertDialog
 style ThemeOverlay_AppCompat
 style ThemeOverlay_AppCompat_ActionBar
 style ThemeOverlay_AppCompat_Dark

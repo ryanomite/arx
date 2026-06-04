@@ -1,17 +1,19 @@
 # Arx
 
-Arx is a simple Android app that blocks selected apps and settings from opening on the device. It is designed to make spur-of-the-moment app access harder by combining two Android mechanisms:
+Arx is a simple Android app that blocks selected apps and settings from opening on the device, and can also require selected apps to keep relaunching in the background if they stop running. It is designed to make spur-of-the-moment app access harder by combining two Android mechanisms:
 
 - An Accessibility Service watches for foreground app changes.
 - A Device Admin receiver adds uninstall friction so the app cannot be casually removed from Settings.
 
-When a blocked package or blocked Settings screen is detected, Arx immediately launches a blocking screen. 
+When a blocked package or blocked Settings screen is detected, Arx immediately launches a blocking screen.
 
 ## How it works
 
-Arx keeps a list of blocked package names, such as `com.facebook.katana`, plus optional per-screen rules for Settings pages such as `VPN`, `Private DNS`, or `Accessibility` inside `com.android.settings`.
+Arx keeps a list of blocked package names, such as `com.facebook.katana`, plus a separate list of required package names that Arx will periodically attempt to relaunch if they are not running. It also supports optional per-screen rules for Settings pages such as `VPN`, `Private DNS`, or `Accessibility` inside `com.android.settings`.
 
 At runtime, the Accessibility Service receives window-state change events and checks both the foreground package and the visible window title. If a blocked app or blocked Settings screen is detected, Arx opens a full-screen blocking activity on top of it.
+
+For required apps, a foreground monitor service wakes up roughly once per minute, checks for required packages in running processes/services, and attempts to relaunch any package that is missing. This makes it possible to both block an app's interface and still keep it running in the background, such as a VPN agent.
 
 Arx also supports an optional password override with a deliberate delay. Once a 20+ character password is set, manually typing it starts a 10-minute waiting period. After that delay completes, blocks are unlocked until the app process or phone is restarted.
 
@@ -50,8 +52,10 @@ After installing the APK:
 4. Configure a private DNS or VPN that blocks the sites you want to avoid, for example one.one.one.one or OpenDNS.
 5. Set that DNS or VPN as your device's always-on protection where supported.
 6. In Arx, add the apps you want blocked.
-7. In Arx, add blocked Settings screens for `VPN`, `Private DNS`, and `Accessibility`.
-8. Set a 20+ character password so overrides require deliberate manual re-entry plus a 10-minute delay before unlock is active.
+7. In Arx, add any apps you want required to stay running in the background.
+8. In both the Block and Require app pickers, you can either choose an installed app or use `Custom...` to type a package name manually for an app that is not installed yet.
+9. In Arx, add blocked Settings screens for `VPN`, `Private DNS`, and `Accessibility`.
+10. Set a 20+ character password so overrides require deliberate manual re-entry plus a 10-minute delay before unlock is active.
 
 ## Suggested path
 
@@ -60,8 +64,9 @@ For a workable real-world setup:
 1. Find a private DNS or VPN that blocks unwanted sites (like one-one-one-one or OpenDNS)
 2. Configure the device to use that DNS or VPN in an always-on configuration.
 3. Use Arx to block any relevant apps.
-4. Use Arx to block the relevant Settings screens, especially `VPN`, `Private DNS`, and `Accessibility`.
-5. Set a long password in Arx so disabling blocks requires a deliberate, delayed unlock. For better accountability, store that password in a location that's not immediately accessible so retrieving it requires intent.
+4. Use Arx to require any helper apps that need to keep running in the background, such as a VPN client.
+5. Use Arx to block the relevant Settings screens, especially `VPN`, `Private DNS`, and `Accessibility`.
+6. Set a long password in Arx so disabling blocks requires a deliberate, delayed unlock. For better accountability, store that password in a location that's not immediately accessible so retrieving it requires intent.
 
 ## App icon
 

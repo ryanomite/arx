@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:2:1-82:12
-INJECTED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:2:1-82:12
-INJECTED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:2:1-82:12
-INJECTED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:2:1-82:12
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:2:1-90:12
+INJECTED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:2:1-90:12
+INJECTED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:2:1-90:12
+INJECTED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:2:1-90:12
 MERGED from [androidx.databinding:viewbinding:8.4.0] /Users/ryan/.gradle/caches/transforms-4/4766f30e242dc63e0e7b4fd432c0dc85/transformed/jetified-viewbinding-8.4.0/AndroidManifest.xml:2:1-7:12
 MERGED from [com.google.android.material:material:1.12.0] /Users/ryan/.gradle/caches/transforms-4/4bcea788a69632ac158827d6eaba600b/transformed/material-1.12.0/AndroidManifest.xml:17:1-24:12
 MERGED from [androidx.appcompat:appcompat-resources:1.7.0] /Users/ryan/.gradle/caches/transforms-4/5f032f16266c6bb5a8006bf74d93482e/transformed/jetified-appcompat-resources-1.7.0/AndroidManifest.xml:2:1-7:12
@@ -59,25 +59,33 @@ uses-permission#android.permission.QUERY_ALL_PACKAGES
 ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:6:5-77
 	android:name
 		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:6:22-74
+uses-permission#android.permission.ACCESS_NETWORK_STATE
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:7:5-79
+	android:name
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:7:22-76
 uses-permission#android.permission.SYSTEM_ALERT_WINDOW
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:8:5-78
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:9:5-78
 	android:name
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:8:22-75
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:9:22-75
 uses-permission#android.permission.BIND_DEVICE_ADMIN
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:10:5-76
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:11:5-76
 	android:name
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:10:22-73
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:11:22-73
 uses-permission#android.permission.FOREGROUND_SERVICE
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:12:5-77
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:13:5-77
 	android:name
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:12:22-74
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:13:22-74
+uses-permission#android.permission.FOREGROUND_SERVICE_DATA_SYNC
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:14:5-87
+	android:name
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:14:22-84
 uses-permission#android.permission.RECEIVE_BOOT_COMPLETED
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:13:5-81
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:15:5-81
 	android:name
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:13:22-78
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:15:22-78
 application
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:15:5-80:19
-INJECTED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:15:5-80:19
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:17:5-88:19
+INJECTED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:17:5-88:19
 MERGED from [com.google.android.material:material:1.12.0] /Users/ryan/.gradle/caches/transforms-4/4bcea788a69632ac158827d6eaba600b/transformed/material-1.12.0/AndroidManifest.xml:22:5-20
 MERGED from [com.google.android.material:material:1.12.0] /Users/ryan/.gradle/caches/transforms-4/4bcea788a69632ac158827d6eaba600b/transformed/material-1.12.0/AndroidManifest.xml:22:5-20
 MERGED from [androidx.constraintlayout:constraintlayout:2.0.1] /Users/ryan/.gradle/caches/transforms-4/699a9bb040b298f0cdc6e37bfb4188c1/transformed/constraintlayout-2.0.1/AndroidManifest.xml:9:5-20
@@ -99,105 +107,113 @@ MERGED from [androidx.startup:startup-runtime:1.1.1] /Users/ryan/.gradle/caches/
 	android:appComponentFactory
 		ADDED from [androidx.core:core:1.13.1] /Users/ryan/.gradle/caches/transforms-4/8e78dd0e61f0c3085c8585dc85582661/transformed/core-1.13.1/AndroidManifest.xml:28:18-86
 	android:supportsRtl
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:20:9-35
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:22:9-35
 	android:label
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:18:9-41
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:20:9-41
 	android:roundIcon
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:19:9-54
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:21:9-54
 	android:icon
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:17:9-43
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:19:9-43
 	android:allowBackup
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:16:9-36
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:18:9-36
 	android:theme
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:21:9-48
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:23:9-48
 activity#com.arx.appblocker.ui.MainActivity
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:24:9-32:20
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:26:9-34:20
 	android:launchMode
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:29:13-44
+	android:exported
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:28:13-36
+	android:name
 		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:27:13-44
-	android:exported
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:26:13-36
-	android:name
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:25:13-44
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:28:13-31:29
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:30:13-33:29
 action#android.intent.action.MAIN
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:29:17-69
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:31:17-69
 	android:name
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:29:25-66
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:31:25-66
 category#android.intent.category.LAUNCHER
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:30:17-77
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:32:17-77
 	android:name
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:30:27-74
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:32:27-74
 activity#com.arx.appblocker.ui.BlockingActivity
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:35:9-42:52
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:37:9-44:52
 	android:excludeFromRecents
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:40:13-46
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:42:13-46
 	android:launchMode
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:38:13-44
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:40:13-44
 	android:exported
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:37:13-37
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:39:13-37
 	android:showOnLockScreen
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:41:13-45
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:43:13-45
 	android:theme
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:42:13-49
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:44:13-49
 	android:taskAffinity
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:39:13-63
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:41:13-63
 	android:name
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:36:13-48
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:38:13-48
+service#com.arx.appblocker.service.RequiredAppMonitorService
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:47:9-50:56
+	android:exported
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:49:13-37
+	android:foregroundServiceType
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:50:13-53
+	android:name
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:48:13-62
 service#com.arx.appblocker.service.BlockerAccessibilityService
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:45:9-56:19
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:53:9-64:19
 	android:label
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:48:13-64
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:56:13-64
 	android:exported
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:47:13-36
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:55:13-36
 	android:permission
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:49:13-79
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:57:13-79
 	android:name
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:46:13-64
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:54:13-64
 intent-filter#action:name:android.accessibilityservice.AccessibilityService
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:50:13-52:29
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:58:13-60:29
 action#android.accessibilityservice.AccessibilityService
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:51:17-92
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:59:17-92
 	android:name
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:51:25-89
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:59:25-89
 meta-data#android.accessibilityservice
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:53:13-55:72
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:61:13-63:72
 	android:resource
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:55:17-69
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:63:17-69
 	android:name
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:54:17-60
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:62:17-60
 receiver#com.arx.appblocker.admin.BlockerDeviceAdminReceiver
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:59:9-69:20
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:67:9-77:20
 	android:exported
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:61:13-36
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:69:13-36
 	android:permission
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:62:13-70
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:70:13-70
 	android:name
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:60:13-61
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:68:13-61
 meta-data#android.app.device_admin
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:63:13-65:65
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:71:13-73:65
 	android:resource
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:65:17-62
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:73:17-62
 	android:name
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:64:17-56
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:72:17-56
 intent-filter#action:name:android.app.action.DEVICE_ADMIN_ENABLED
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:66:13-68:29
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:74:13-76:29
 action#android.app.action.DEVICE_ADMIN_ENABLED
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:67:17-82
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:75:17-82
 	android:name
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:67:25-79
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:75:25-79
 receiver#com.arx.appblocker.service.BootReceiver
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:72:9-78:20
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:80:9-86:20
 	android:exported
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:74:13-36
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:82:13-36
 	android:name
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:73:13-49
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:81:13-49
 intent-filter#action:name:android.intent.action.BOOT_COMPLETED
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:75:13-77:29
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:83:13-85:29
 action#android.intent.action.BOOT_COMPLETED
-ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:76:17-79
+ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:84:17-79
 	android:name
-		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:76:25-76
+		ADDED from /Users/ryan/arx/app/src/main/AndroidManifest.xml:84:25-76
 uses-sdk
 INJECTED from /Users/ryan/arx/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /Users/ryan/arx/app/src/main/AndroidManifest.xml

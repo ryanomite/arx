@@ -4,6 +4,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import androidx.core.content.ContextCompat
+import com.arx.appblocker.data.RequiredApps
 
 /**
  * On boot, check whether the Accessibility Service is still enabled.
@@ -17,6 +19,12 @@ class BootReceiver : BroadcastReceiver() {
                 .getLaunchIntentForPackage(context.packageName)
                 ?.apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
             launch?.let { context.startActivity(it) }
+        }
+        if (RequiredApps.getAll(context).isNotEmpty()) {
+            ContextCompat.startForegroundService(
+                context,
+                Intent(context, RequiredAppMonitorService::class.java)
+            )
         }
     }
 

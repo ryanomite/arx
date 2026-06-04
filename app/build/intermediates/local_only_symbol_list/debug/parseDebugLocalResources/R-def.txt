@@ -10,9 +10,11 @@ id banner_accessibility
 id banner_admin
 id banner_unlock
 id btn_add_app
+id btn_add_required_app
 id btn_add_screen
 id btn_enable_accessibility
 id btn_enable_admin
+id btn_enable_mdm
 id btn_go_home
 id btn_lock_now
 id btn_remove
@@ -20,6 +22,7 @@ id btn_set_password
 id btn_unlock
 id rv_blocked_apps
 id rv_blocked_screens
+id rv_required_apps
 id tv_blocked_message
 id tv_package_name
 layout activity_blocking
@@ -31,6 +34,9 @@ string accessibility_service_description
 string accessibility_service_label
 string app_name
 string blocked_message
+style TextAppearance.AppBlocker.AlertDialog.Body
+style TextAppearance.AppBlocker.AlertDialog.Title
+style ThemeOverlay.AppBlocker.AlertDialog
 style Theme.AppBlocker
 style Theme.Blocker
 xml accessibility_service_config

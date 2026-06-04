@@ -4,12 +4,14 @@
     <!-- Needed to observe foreground app via AccessibilityService -->
     <!-- Needed to query installed packages for the picker -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Needed to draw the blocking overlay above other apps -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- Device admin — prevents casual uninstall -->
     <uses-permission android:name="android.permission.BIND_DEVICE_ADMIN" />
     <!-- Keep service alive -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
@@ -40,6 +42,12 @@
             android:excludeFromRecents="true"
             android:showOnLockScreen="false"
             android:theme="@style/Theme.Blocker" />
+
+        <!-- ── Required app monitor service ─────────────────────── -->
+        <service
+            android:name=".service.RequiredAppMonitorService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <!-- ── Accessibility Service ──────────────────────────────── -->
         <service

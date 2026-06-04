@@ -48,6 +48,13 @@
             android:layout_marginBottom="8dp" />
 
         <Button
+            android:id="@+id/btn_enable_mdm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Request MDM Mode (Device Owner)"
+            android:layout_marginBottom="8dp" />
+
+        <Button
             android:id="@+id/btn_enable_accessibility"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -68,7 +75,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Set a 20+ character password to unlock all blocks for 5 minutes. Must be typed — paste is rejected."
+            android:text="Set a 20+ character password to start a 10-minute wait, then unlock all blocks until app/phone restart. Must be typed — paste is rejected."
             android:textSize="12sp"
             android:textColor="#AAAAAA"
             android:layout_marginBottom="8dp" />
@@ -96,7 +103,7 @@
             android:id="@+id/btn_unlock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Unlock for 5 minutes"
+            android:text="Start 10-minute Unlock Wait"
             android:visibility="gone"
             android:layout_marginBottom="4dp" />
 
@@ -129,6 +136,30 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="+ Block an App"
+            android:layout_marginTop="8dp" />
+
+        <!-- ── Required app list ───────────────────────────────── -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Required VPN Apps"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif"
+            android:textColor="@color/white"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_required_apps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false" />
+
+        <Button
+            android:id="@+id/btn_add_required_app"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+ Require a VPN App"
             android:layout_marginTop="8dp" />
 
         <!-- ── Blocked screens section ────────────────────────── -->

@@ -10408,11 +10408,21 @@
         <item name="android:statusBarColor">@color/lime_dark</item>
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:textColorPrimary">@color/white</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.AppBlocker.AlertDialog</item>
+        <item name="android:alertDialogTheme">@style/ThemeOverlay.AppBlocker.AlertDialog</item>
     </style><style name="Theme.Blocker" parent="Theme.MaterialComponents.NoActionBar">
         <item name="android:windowBackground">@color/blocker_bg</item>
         <item name="android:statusBarColor">@color/blocker_bg</item>
         <item name="android:navigationBarColor">@color/blocker_bg</item>
         <item name="android:fontFamily">sans-serif</item>
+    </style><style name="ThemeOverlay.AppBlocker.AlertDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorSurface">@android:color/white</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/TextAppearance.AppBlocker.AlertDialog.Title</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/TextAppearance.AppBlocker.AlertDialog.Body</item>
+    </style><style name="TextAppearance.AppBlocker.AlertDialog.Body" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="android:textColor">@android:color/black</item>
+    </style><style name="TextAppearance.AppBlocker.AlertDialog.Title" parent="TextAppearance.MaterialComponents.Headline6">
+        <item name="android:textColor">@android:color/black</item>
     </style></file><file path="/Users/ryan/arx/app/src/main/res/values/strings.xml" qualifiers=""><string name="app_name">Arx</string><string name="accessibility_service_label">Arx Blocking Service</string><string name="accessibility_service_description">Monitors foreground apps and blocks restricted ones.</string><string name="blocked_message">"%s" is blocked on this device.</string></file><file name="accessibility_service_config" path="/Users/ryan/arx/app/src/main/res/xml/accessibility_service_config.xml" qualifiers="" type="xml"/><file name="device_admin_policies" path="/Users/ryan/arx/app/src/main/res/xml/device_admin_policies.xml" qualifiers="" type="xml"/><file path="/Users/ryan/arx/app/src/main/res/values-v31/themes.xml" qualifiers="v31"><style name="Theme.AppBlocker" parent="Theme.MaterialComponents.Light.DarkActionBar">
         <item name="colorPrimary">@color/lime_primary</item>
         <item name="colorPrimaryDark">@color/lime_dark</item>
