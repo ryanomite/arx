@@ -3107,7 +3107,6 @@ id btn_add_required_app
 id btn_add_screen
 id btn_enable_accessibility
 id btn_enable_admin
-id btn_enable_mdm
 id btn_go_home
 id btn_lock_now
 id btn_remove

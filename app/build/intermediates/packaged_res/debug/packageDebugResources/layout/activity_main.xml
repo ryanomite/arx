@@ -48,13 +48,6 @@
             android:layout_marginBottom="8dp" />
 
         <Button
-            android:id="@+id/btn_enable_mdm"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Request MDM Mode (Device Owner)"
-            android:layout_marginBottom="8dp" />
-
-        <Button
             android:id="@+id/btn_enable_accessibility"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

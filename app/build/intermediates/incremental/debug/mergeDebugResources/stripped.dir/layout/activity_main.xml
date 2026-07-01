@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Arx"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif"
+            android:letterSpacing="0.1"
+            android:textColor="@color/lime_primary"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Status banners -->
+        <TextView
+            android:id="@+id/banner_admin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="8dp"
+            android:background="#FFF3CD"
+            android:textColor="#856404"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/banner_accessibility"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="8dp"
+            android:background="#FFF3CD"
+            android:textColor="#856404"
+            android:layout_marginBottom="8dp" />
+
+        <!-- Setup buttons -->
+        <Button
+            android:id="@+id/btn_enable_admin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Enable Device Admin (prevents uninstall)"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btn_enable_accessibility"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Enable Blocking Service (Accessibility)"
+            android:layout_marginBottom="16dp" />
+
+        <!-- ── Password / Unlock section ───────────────────────── -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Password Override"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif"
+            android:textColor="@color/white"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Set a 20+ character password to start a 10-minute wait, then unlock all blocks until app/phone restart. Must be typed — paste is rejected."
+            android:textSize="12sp"
+            android:textColor="#AAAAAA"
+            android:layout_marginBottom="8dp" />
+
+        <!-- Unlock countdown banner (visible only while unlocked) -->
+        <TextView
+            android:id="@+id/banner_unlock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="10dp"
+            android:background="#1B5E20"
+            android:textColor="#A5D6A7"
+            android:textStyle="bold"
+            android:visibility="gone"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btn_set_password"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Set Password"
+            android:layout_marginBottom="4dp" />
+
+        <Button
+            android:id="@+id/btn_unlock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Start 10-minute Unlock Wait"
+            android:visibility="gone"
+            android:layout_marginBottom="4dp" />
+
+        <Button
+            android:id="@+id/btn_lock_now"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Lock Now"
+            android:visibility="gone"
+            android:layout_marginBottom="16dp" />
+
+        <!-- ── Blocked app list ────────────────────────────────── -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Blocked Apps"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif"
+            android:textColor="@color/white"
+            android:layout_marginBottom="8dp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_blocked_apps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false" />
+
+        <Button
+            android:id="@+id/btn_add_app"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+ Block an App"
+            android:layout_marginTop="8dp" />
+
+        <!-- ── Required app list ───────────────────────────────── -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Required VPN Apps"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif"
+            android:textColor="@color/white"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_required_apps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false" />
+
+        <Button
+            android:id="@+id/btn_add_required_app"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+ Require a VPN App"
+            android:layout_marginTop="8dp" />
+
+        <!-- ── Blocked screens section ────────────────────────── -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Blocked Settings Screens"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif"
+            android:textColor="@color/white"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_blocked_screens"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false" />
+
+        <Button
+            android:id="@+id/btn_add_screen"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+ Block a Settings Screen"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="16dp" />
+
+    </LinearLayout>
+
+</ScrollView>

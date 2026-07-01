@@ -46,9 +46,6 @@ public final class ActivityMainBinding implements ViewBinding {
   public final Button btnEnableAdmin;
 
   @NonNull
-  public final Button btnEnableMdm;
-
-  @NonNull
   public final Button btnLockNow;
 
   @NonNull
@@ -70,9 +67,9 @@ public final class ActivityMainBinding implements ViewBinding {
       @NonNull TextView bannerAdmin, @NonNull TextView bannerUnlock, @NonNull Button btnAddApp,
       @NonNull Button btnAddRequiredApp, @NonNull Button btnAddScreen,
       @NonNull Button btnEnableAccessibility, @NonNull Button btnEnableAdmin,
-      @NonNull Button btnEnableMdm, @NonNull Button btnLockNow, @NonNull Button btnSetPassword,
-      @NonNull Button btnUnlock, @NonNull RecyclerView rvBlockedApps,
-      @NonNull RecyclerView rvBlockedScreens, @NonNull RecyclerView rvRequiredApps) {
+      @NonNull Button btnLockNow, @NonNull Button btnSetPassword, @NonNull Button btnUnlock,
+      @NonNull RecyclerView rvBlockedApps, @NonNull RecyclerView rvBlockedScreens,
+      @NonNull RecyclerView rvRequiredApps) {
     this.rootView = rootView;
     this.bannerAccessibility = bannerAccessibility;
     this.bannerAdmin = bannerAdmin;
@@ -82,7 +79,6 @@ public final class ActivityMainBinding implements ViewBinding {
     this.btnAddScreen = btnAddScreen;
     this.btnEnableAccessibility = btnEnableAccessibility;
     this.btnEnableAdmin = btnEnableAdmin;
-    this.btnEnableMdm = btnEnableMdm;
     this.btnLockNow = btnLockNow;
     this.btnSetPassword = btnSetPassword;
     this.btnUnlock = btnUnlock;
@@ -166,12 +162,6 @@ public final class ActivityMainBinding implements ViewBinding {
         break missingId;
       }
 
-      id = R.id.btn_enable_mdm;
-      Button btnEnableMdm = ViewBindings.findChildViewById(rootView, id);
-      if (btnEnableMdm == null) {
-        break missingId;
-      }
-
       id = R.id.btn_lock_now;
       Button btnLockNow = ViewBindings.findChildViewById(rootView, id);
       if (btnLockNow == null) {
@@ -210,8 +200,8 @@ public final class ActivityMainBinding implements ViewBinding {
 
       return new ActivityMainBinding((ScrollView) rootView, bannerAccessibility, bannerAdmin,
           bannerUnlock, btnAddApp, btnAddRequiredApp, btnAddScreen, btnEnableAccessibility,
-          btnEnableAdmin, btnEnableMdm, btnLockNow, btnSetPassword, btnUnlock, rvBlockedApps,
-          rvBlockedScreens, rvRequiredApps);
+          btnEnableAdmin, btnLockNow, btnSetPassword, btnUnlock, rvBlockedApps, rvBlockedScreens,
+          rvRequiredApps);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));
