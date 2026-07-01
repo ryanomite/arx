@@ -131,8 +131,10 @@ class MainActivity : AppCompatActivity() {
         binding.btnLockNow.visibility = if (unlocked || unlockPending) View.VISIBLE else View.GONE
 
         if (unlocked) {
+            val sec = (AuthManager.remainingUnlockMs(this) / 1_000).toInt()
             binding.bannerUnlock.visibility = View.VISIBLE
-            binding.bannerUnlock.text = "🔓 UNLOCKED — editing allowed until app or phone restart"
+            binding.bannerUnlock.text =
+                "🔓 UNLOCKED — auto-lock in %d:%02d".format(sec / 60, sec % 60)
             adapter.setRemoveCallback { pkg ->
                 BlockedApps.remove(this, pkg)
                 adapter.updateList(BlockedApps.getAll(this).toMutableList())
@@ -212,8 +214,8 @@ class MainActivity : AppCompatActivity() {
         attachPasteBlocker(et, onFirstKey = { firstKeyTime = System.currentTimeMillis() })
 
         AlertDialog.Builder(this)
-            .setTitle("Start 10-minute unlock wait")
-            .setMessage("Type your password to start a 10-minute wait. After that, blocking stays off until app/phone restart.")
+            .setTitle("Start 20-minute unlock wait")
+            .setMessage("Type your password to start a 20-minute wait. After that, blocking turns off for 10 minutes, then auto-locks.")
             .setView(wrapEditText(et))
             .setPositiveButton("Start Wait") { _, _ ->
                 val raw = et.text.toString()
@@ -228,7 +230,7 @@ class MainActivity : AppCompatActivity() {
                         AuthManager.beginUnlockWait()
                         updateUnlockSection()
                         handler.postDelayed(countdownTick, 1_000)
-                        toast("10-minute wait started. Unlock will stay active until restart.")
+                        toast("20-minute wait started. Unlock will auto-lock 10 minutes after activation.")
                     }
                 }
             }

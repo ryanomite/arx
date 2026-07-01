@@ -68,7 +68,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Set a 20+ character password to start a 10-minute wait, then unlock all blocks until app/phone restart. Must be typed — paste is rejected."
+            android:text="Set a 20+ character password to start a 20-minute wait, then unlock all blocks for 10 minutes before auto-lock. Must be typed — paste is rejected."
             android:textSize="12sp"
             android:textColor="#AAAAAA"
             android:layout_marginBottom="8dp" />
@@ -96,7 +96,7 @@
             android:id="@+id/btn_unlock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Start 10-minute Unlock Wait"
+            android:text="Start 20-minute Unlock Wait"
             android:visibility="gone"
             android:layout_marginBottom="4dp" />
 

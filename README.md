@@ -15,7 +15,7 @@ At runtime, the Accessibility Service receives window-state change events and ch
 
 For required apps, a foreground monitor service wakes up roughly once per minute, checks for required packages in running processes/services, and attempts to relaunch any package that is missing. This makes it possible to both block an app's interface and still keep it running in the background, such as a VPN agent.
 
-Arx also supports an optional password override with a deliberate delay. Once a 20+ character password is set, manually typing it starts a 10-minute waiting period. After that delay completes, blocks are unlocked until the app process or phone is restarted.
+Arx also supports an optional password override with a deliberate delay. Once a 20+ character password is set, manually typing it starts a 20-minute waiting period. After that delay completes, blocks are unlocked for 10 minutes and then auto-lock again.
 
 The delayed unlock is intentional behavior for impulse control: if the waiting period is longer than the urge, the urge often passes before access is restored.
 
@@ -29,7 +29,7 @@ Arx is intended as a friction tool, not a perfect enforcement layer.
 - The app can still be removed with ADB.
 - Screen-specific blocking depends on the Settings page title text exposed through Accessibility events, so OEM-customized Settings apps may need custom keywords.
 - The password override rejects paste-like input by clearing multi-character inserts, but this is still a heuristic rather than a cryptographic guarantee of human typing.
-- Unlock-until-restart state is kept in memory and is reset by process death/restart (including normal app restarts and device reboot).
+- Unlock timing state is kept in memory and is reset by process death/restart (including normal app restarts and device reboot).
 - This project does not use root, Device Owner, or enterprise MDM features.
 
 ## Build
@@ -56,7 +56,7 @@ After installing the APK:
 8. In both the Block and Require app pickers, you can either choose an installed app or use `Custom...` to type a package value manually for an app that is not installed yet.
 9. In Block mode, custom values can be wildcard package patterns (for example `*torrent*`). In Require mode, use exact package names.
 10. In Arx, add blocked Settings screens for `VPN`, `Private DNS`, and `Accessibility`.
-11. Set a 20+ character password so overrides require deliberate manual re-entry plus a 10-minute delay before unlock is active.
+11. Set a 20+ character password so overrides require deliberate manual re-entry plus a 20-minute delay before a 10-minute unlock window becomes active.
 
 ## Suggested path
 
