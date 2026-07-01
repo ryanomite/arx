@@ -9,7 +9,7 @@ When a blocked package or blocked Settings screen is detected, Arx immediately l
 
 ## How it works
 
-Arx keeps a list of blocked package names, such as `com.facebook.katana`, plus a separate list of required package names that Arx will periodically attempt to relaunch if they are not running. It also supports optional per-screen rules for Settings pages such as `VPN`, `Private DNS`, or `Accessibility` inside `com.android.settings`.
+Arx keeps a list of blocked package rules, such as `com.facebook.katana` (exact) or wildcard patterns like `*torrent*` (`*` = any sequence, `?` = any single character). It also keeps a separate list of required package names that Arx will periodically attempt to relaunch if they are not running. It also supports optional per-screen rules for Settings pages such as `VPN`, `Private DNS`, or `Accessibility` inside `com.android.settings`.
 
 At runtime, the Accessibility Service receives window-state change events and checks both the foreground package and the visible window title. If a blocked app or blocked Settings screen is detected, Arx opens a full-screen blocking activity on top of it.
 
@@ -53,9 +53,10 @@ After installing the APK:
 5. Set that DNS or VPN as your device's always-on protection where supported.
 6. In Arx, add the apps you want blocked.
 7. In Arx, add any apps you want required to stay running in the background.
-8. In both the Block and Require app pickers, you can either choose an installed app or use `Custom...` to type a package name manually for an app that is not installed yet.
-9. In Arx, add blocked Settings screens for `VPN`, `Private DNS`, and `Accessibility`.
-10. Set a 20+ character password so overrides require deliberate manual re-entry plus a 10-minute delay before unlock is active.
+8. In both the Block and Require app pickers, you can either choose an installed app or use `Custom...` to type a package value manually for an app that is not installed yet.
+9. In Block mode, custom values can be wildcard package patterns (for example `*torrent*`). In Require mode, use exact package names.
+10. In Arx, add blocked Settings screens for `VPN`, `Private DNS`, and `Accessibility`.
+11. Set a 20+ character password so overrides require deliberate manual re-entry plus a 10-minute delay before unlock is active.
 
 ## Suggested path
 

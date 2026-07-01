@@ -26,8 +26,32 @@ object BlockedApps {
         }
     }
 
+    /**
+     * Supports exact package names and simple wildcards in stored rules:
+     * * = any sequence, ? = any single character.
+     */
     fun contains(context: Context, packageName: String): Boolean =
-        getAll(context).contains(packageName)
+        getAll(context).any { rule -> matchesRule(rule, packageName) }
+
+    private fun matchesRule(rule: String, packageName: String): Boolean {
+        val trimmed = rule.trim()
+        if (trimmed.isEmpty()) return false
+
+        // Fast path for exact package names.
+        if (!trimmed.contains('*') && !trimmed.contains('?')) {
+            return trimmed == packageName
+        }
+
+        val regex = trimmed
+            .split("*")
+            .joinToString(".*") { starChunk ->
+                starChunk
+                    .split("?")
+                    .joinToString(".") { Regex.escape(it) }
+            }
+
+        return Regex("^$regex$").matches(packageName)
+    }
 
     /** Removes a package. Only call this while [AuthManager.isUnlocked] is true. */
     fun remove(context: Context, packageName: String) {

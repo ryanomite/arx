@@ -335,14 +335,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun showCustomPackageDialog(onPackageSelected: (String) -> Unit) {
         val et = EditText(this).apply {
-            hint = "Package name (e.g. com.reddit.frontpage)"
+            hint = "Package/pattern (e.g. com.reddit.frontpage or *torrent*)"
             setTextColor(Color.BLACK)
             setHintTextColor(Color.DKGRAY)
         }
 
         AlertDialog.Builder(this)
             .setTitle("Custom package")
-            .setMessage("Enter a package name to block an app or require a VPN app that is not installed yet.")
+            .setMessage("Enter an exact package name or wildcard pattern (* and ?) to block. For require, use exact package names.")
             .setView(wrapEditText(et))
             .setPositiveButton("Add") { _, _ ->
                 val pkg = et.text.toString().trim()
