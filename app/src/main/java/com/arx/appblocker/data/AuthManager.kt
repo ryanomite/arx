@@ -3,7 +3,6 @@ package com.arx.appblocker.data
 import android.content.Context
 import androidx.core.content.edit
 import java.security.MessageDigest
-import java.security.SecureRandom
 
 object AuthManager {
 
@@ -26,23 +25,41 @@ object AuthManager {
      */
     const val MIN_TYPING_MS = 4_000L
 
+    /** Migrates from old salted SHA-256 format to unsalted MD5. */
+    fun migrateIfNeeded(context: Context) {
+        val p = prefs(context)
+        if (p.contains(KEY_SALT)) {
+            p.edit {
+                remove(KEY_SALT)
+                remove(KEY_HASH)
+            }
+        }
+    }
+
     fun hasPassword(context: Context): Boolean =
         prefs(context).contains(KEY_HASH)
 
     fun setPassword(context: Context, raw: String) {
-        val salt = generateSalt()
-        val hash = hash(raw, salt)
-        prefs(context).edit {
-            putString(KEY_SALT, salt)
-            putString(KEY_HASH, hash)
-        }
+        prefs(context).edit { putString(KEY_HASH, md5(raw)) }
     }
 
     /** Returns true if [raw] matches the stored password. */
     fun checkPassword(context: Context, raw: String): Boolean {
-        val salt   = prefs(context).getString(KEY_SALT, null) ?: return false
         val stored = prefs(context).getString(KEY_HASH, null) ?: return false
-        return hash(raw, salt) == stored
+        return md5(raw) == stored
+    }
+
+    /** Expose stored hash for export. */
+    fun getStoredHash(context: Context): String? =
+        prefs(context).getString(KEY_HASH, null)
+
+    /** Overwrite stored hash from import (only call while unlocked). */
+    fun setStoredHash(context: Context, hash: String) {
+        prefs(context).edit { putString(KEY_HASH, hash) }
+    }
+
+    fun clearPassword(context: Context) {
+        prefs(context).edit { remove(KEY_HASH) }
     }
 
     /** Starts the wait period before unlocking. */
@@ -84,16 +101,10 @@ object AuthManager {
 
     // ── internals ──────────────────────────────────────────────────────────────
 
-    private fun generateSalt(): String {
-        val bytes = ByteArray(16)
-        SecureRandom().nextBytes(bytes)
-        return bytes.joinToString("") { "%02x".format(it) }
-    }
-
-    private fun hash(raw: String, salt: String): String {
-        val md    = MessageDigest.getInstance("SHA-256")
-        val input = (salt + raw).toByteArray(Charsets.UTF_8)
-        return md.digest(input).joinToString("") { "%02x".format(it) }
+    private fun md5(input: String): String {
+        val md = MessageDigest.getInstance("MD5")
+        return md.digest(input.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
     }
 
     private fun promoteOrExpireUnlockState() {

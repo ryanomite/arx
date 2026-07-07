@@ -31,6 +31,11 @@ object RequiredApps {
         }
     }
 
+    /** Replaces all entries (for import). */
+    fun replaceAll(context: Context, packages: Set<String>) {
+        prefs(context).edit { putString(KEY_LIST, packages.joinToString(SEPARATOR)) }
+    }
+
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 }

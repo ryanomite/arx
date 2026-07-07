@@ -37,6 +37,16 @@ object BlockedApps {
         val trimmed = rule.trim()
         if (trimmed.isEmpty()) return false
 
+        // Full regex pattern if wrapped in forward slashes: /pattern/
+        if (trimmed.startsWith("/") && trimmed.endsWith("/") && trimmed.length >= 2) {
+            val pattern = trimmed.substring(1, trimmed.length - 1)
+            return try {
+                Regex(pattern).matches(packageName)
+            } catch (_: Exception) {
+                false
+            }
+        }
+
         // Fast path for exact package names.
         if (!trimmed.contains('*') && !trimmed.contains('?')) {
             return trimmed == packageName
@@ -51,6 +61,11 @@ object BlockedApps {
             }
 
         return Regex("^$regex$").matches(packageName)
+    }
+
+    /** Replaces all entries (for import). */
+    fun replaceAll(context: Context, packages: Set<String>) {
+        prefs(context).edit { putString(KEY_LIST, packages.joinToString(SEPARATOR)) }
     }
 
     /** Removes a package. Only call this while [AuthManager.isUnlocked] is true. */

@@ -1,9 +1,12 @@
 package com.arx.appblocker.ui
 
 import android.app.admin.DevicePolicyManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
@@ -27,6 +30,8 @@ import com.arx.appblocker.data.BlockedScreens
 import com.arx.appblocker.data.RequiredApps
 import com.arx.appblocker.databinding.ActivityMainBinding
 import com.arx.appblocker.service.RequiredAppMonitorService
+import org.json.JSONArray
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
@@ -60,6 +65,8 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        AuthManager.migrateIfNeeded(this)
+
         adapter = BlockedAppsAdapter(BlockedApps.getAll(this).toMutableList())
         binding.rvBlockedApps.layoutManager = LinearLayoutManager(this)
         binding.rvBlockedApps.adapter = adapter
@@ -75,16 +82,18 @@ class MainActivity : AppCompatActivity() {
         binding.btnAddApp.setOnClickListener { showBlockAppPicker() }
         binding.btnAddRequiredApp.setOnClickListener { showRequiredAppPicker() }
         binding.btnAddScreen.setOnClickListener { showScreenPicker() }
-        binding.btnEnableAdmin.setOnClickListener { requestDeviceAdmin() }
-        binding.btnEnableAccessibility.setOnClickListener { openAccessibilitySettings() }
+        binding.btnEnableAdmin.setOnClickListener { toggleDeviceAdmin() }
+        binding.btnEnableAccessibility.setOnClickListener { toggleAccessibility() }
         binding.btnSetPassword.setOnClickListener { showSetPasswordDialog() }
         binding.btnUnlock.setOnClickListener { showUnlockDialog() }
         binding.btnLockNow.setOnClickListener { lockNow() }
+        binding.btnExportConfig.setOnClickListener { exportConfig() }
+        binding.btnImportConfig.setOnClickListener { importConfig() }
     }
 
     override fun onResume() {
         super.onResume()
-        updateStatusBanners()
+        updateServiceButtons()
         adapter.updateList(BlockedApps.getAll(this).toMutableList())
         requiredAdapter.updateList(RequiredApps.getAll(this).toMutableList())
         screensAdapter.updateList(BlockedScreens.getAll(this))
@@ -100,21 +109,19 @@ class MainActivity : AppCompatActivity() {
         handler.removeCallbacks(countdownTick)
     }
 
-    // ── status banners ─────────────────────────────────────────────────────────
+    // ── service buttons ────────────────────────────────────────────────────────
 
-    private fun updateStatusBanners() {
+    private fun updateServiceButtons() {
         val adminActive = dpm.isAdminActive(deviceAdminComponent)
         val accessibilityActive = isAccessibilityServiceEnabled()
 
-        binding.bannerAdmin.text = if (adminActive)
-            "✓ Device Admin: active (uninstall protected)"
-        else
-            "⚠ Device Admin: NOT active — tap to enable"
+        binding.btnEnableAdmin.text = if (adminActive) "Disable Device Admin" else "Enable Device Admin"
+        binding.btnEnableAdmin.backgroundTintList = if (adminActive) null
+            else ColorStateList.valueOf(ContextCompat.getColor(this, R.color.orange))
 
-        binding.bannerAccessibility.text = if (accessibilityActive)
-            "✓ Blocking service: running"
-        else
-            "⚠ Blocking service: NOT running — tap to enable"
+        binding.btnEnableAccessibility.text = if (accessibilityActive) "Disable Blocking Service" else "Enable Blocking Service"
+        binding.btnEnableAccessibility.backgroundTintList = if (accessibilityActive) null
+            else ColorStateList.valueOf(ContextCompat.getColor(this, R.color.orange))
     }
 
     // ── unlock section ─────────────────────────────────────────────────────────
@@ -135,6 +142,7 @@ class MainActivity : AppCompatActivity() {
             binding.bannerUnlock.visibility = View.VISIBLE
             binding.bannerUnlock.text =
                 "🔓 UNLOCKED — auto-lock in %d:%02d".format(sec / 60, sec % 60)
+            binding.btnImportConfig.visibility = View.VISIBLE
             adapter.setRemoveCallback { pkg ->
                 BlockedApps.remove(this, pkg)
                 adapter.updateList(BlockedApps.getAll(this).toMutableList())
@@ -153,6 +161,7 @@ class MainActivity : AppCompatActivity() {
             binding.bannerUnlock.visibility = View.VISIBLE
             binding.bannerUnlock.text =
                 "⏳ WAITING — unlock in %d:%02d".format(sec / 60, sec % 60)
+            binding.btnImportConfig.visibility = View.GONE
             adapter.setRemoveCallback(null)
             requiredAdapter.setRemoveCallback(null)
             screensAdapter.setRemoveCallback(null)
@@ -161,6 +170,7 @@ class MainActivity : AppCompatActivity() {
             screensAdapter.updateList(BlockedScreens.getAll(this))
         } else {
             binding.bannerUnlock.visibility = View.GONE
+            binding.btnImportConfig.visibility = View.GONE
             adapter.setRemoveCallback(null)
             requiredAdapter.setRemoveCallback(null)
             screensAdapter.setRemoveCallback(null)
@@ -335,16 +345,97 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    // ── config export / import ─────────────────────────────────────────────────
+
+    private fun exportConfig() {
+        val json = buildJsonConfig()
+        val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("Arx Config", json))
+        Toast.makeText(this, "Configuration copied to clipboard", Toast.LENGTH_LONG).show()
+    }
+
+    private fun buildJsonConfig(): String {
+        val root = JSONObject()
+        root.put("version", 1)
+        root.put("password_hash", AuthManager.getStoredHash(this) ?: "")
+        root.put("blocked_apps", JSONArray(BlockedApps.getAll(this).toList()))
+        val screens = JSONArray()
+        BlockedScreens.getAll(this).forEach { rule ->
+            screens.put(JSONObject().apply {
+                put("package", rule.packageName)
+                put("keyword", rule.titleKeyword)
+            })
+        }
+        root.put("blocked_screens", screens)
+        root.put("required_apps", JSONArray(RequiredApps.getAll(this).toList()))
+        return root.toString(2)
+    }
+
+    private fun importConfig() {
+        if (!AuthManager.isUnlocked(this)) {
+            Toast.makeText(this, "Cannot import while locked. Unlock first.", Toast.LENGTH_LONG).show()
+            return
+        }
+        val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = clipboard.primaryClip ?: run {
+            Toast.makeText(this, "Clipboard is empty", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val text = clip.getItemAt(0)?.text?.toString() ?: run {
+            Toast.makeText(this, "Clipboard is empty", Toast.LENGTH_SHORT).show()
+            return
+        }
+        try {
+            val root = JSONObject(text)
+            if (root.optInt("version", 0) != 1) {
+                Toast.makeText(this, "Unsupported config version", Toast.LENGTH_SHORT).show()
+                return
+            }
+            if (root.has("password_hash")) {
+                val hash = root.getString("password_hash")
+                if (hash.isNotBlank()) AuthManager.setStoredHash(this, hash)
+                else AuthManager.clearPassword(this)
+            }
+            if (root.has("blocked_apps")) {
+                val arr = root.getJSONArray("blocked_apps")
+                val pkgs = (0 until arr.length()).map { arr.getString(it) }.toSet()
+                BlockedApps.replaceAll(this, pkgs)
+            }
+            if (root.has("blocked_screens")) {
+                val arr = root.getJSONArray("blocked_screens")
+                val rules = (0 until arr.length()).map { i ->
+                    val o = arr.getJSONObject(i)
+                    BlockedScreens.ScreenRule(o.getString("package"), o.getString("keyword"))
+                }
+                BlockedScreens.replaceAll(this, rules)
+            }
+            if (root.has("required_apps")) {
+                val arr = root.getJSONArray("required_apps")
+                val pkgs = (0 until arr.length()).map { arr.getString(it) }.toSet()
+                RequiredApps.replaceAll(this, pkgs)
+            }
+            Toast.makeText(this, "Configuration imported from clipboard", Toast.LENGTH_LONG).show()
+            adapter.updateList(BlockedApps.getAll(this).toMutableList())
+            requiredAdapter.updateList(RequiredApps.getAll(this).toMutableList())
+            screensAdapter.updateList(BlockedScreens.getAll(this))
+            updateUnlockSection()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Invalid config: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    // ── app picker ─────────────────────────────────────────────────────────────
+
     private fun showCustomPackageDialog(onPackageSelected: (String) -> Unit) {
         val et = EditText(this).apply {
-            hint = "Package/pattern (e.g. com.reddit.frontpage or *torrent*)"
+            hint = "Package/pattern (e.g. com.reddit.frontpage, *torrent*, or /regex/)"
             setTextColor(Color.BLACK)
             setHintTextColor(Color.DKGRAY)
         }
 
         AlertDialog.Builder(this)
             .setTitle("Custom package")
-            .setMessage("Enter an exact package name or wildcard pattern (* and ?) to block. For require, use exact package names.")
+            .setMessage("Enter an exact package name, wildcard pattern (* and ?), or regex pattern wrapped in /slashes/ to block. For require, use exact package names only.")
             .setView(wrapEditText(et))
             .setPositiveButton("Add") { _, _ ->
                 val pkg = et.text.toString().trim()
@@ -434,22 +525,24 @@ class MainActivity : AppCompatActivity() {
 
     // ── admin / accessibility ──────────────────────────────────────────────────
 
-    private fun requestDeviceAdmin() {
+    private fun toggleDeviceAdmin() {
         if (dpm.isAdminActive(deviceAdminComponent)) {
-            Toast.makeText(this, "Device Admin already active", Toast.LENGTH_SHORT).show()
-            return
+            dpm.removeActiveAdmin(deviceAdminComponent)
+            Toast.makeText(this, "Device Admin deactivated", Toast.LENGTH_SHORT).show()
+            updateServiceButtons()
+        } else {
+            val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
+                putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, deviceAdminComponent)
+                putExtra(
+                    DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                    "Prevents this app from being uninstalled without first deactivating admin."
+                )
+            }
+            startActivity(intent)
         }
-        val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
-            putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, deviceAdminComponent)
-            putExtra(
-                DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                "Prevents this app from being uninstalled without first deactivating admin."
-            )
-        }
-        startActivity(intent)
     }
 
-    private fun openAccessibilitySettings() {
+    private fun toggleAccessibility() {
         startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     }
 

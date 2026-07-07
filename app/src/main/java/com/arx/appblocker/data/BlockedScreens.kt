@@ -55,6 +55,13 @@ object BlockedScreens {
         }
     }
 
+    /** Replaces all entries (for import). */
+    fun replaceAll(context: Context, rules: List<ScreenRule>) {
+        prefs(context).edit {
+            putString(KEY_LIST, rules.joinToString(ROW_SEP) { it.toString() })
+        }
+    }
+
     /**
      * Returns true if any stored rule matches both the given package name and
      * the given window title (case-insensitive keyword contains check).
