@@ -20,38 +20,19 @@
             android:textColor="@color/lime_primary"
             android:layout_marginBottom="12dp" />
 
-        <!-- Status banners -->
-        <TextView
-            android:id="@+id/banner_admin"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="8dp"
-            android:background="#FFF3CD"
-            android:textColor="#856404"
-            android:layout_marginBottom="8dp" />
-
-        <TextView
-            android:id="@+id/banner_accessibility"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="8dp"
-            android:background="#FFF3CD"
-            android:textColor="#856404"
-            android:layout_marginBottom="8dp" />
-
-        <!-- Setup buttons -->
+        <!-- Service buttons (labels set dynamically) -->
         <Button
             android:id="@+id/btn_enable_admin"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Enable Device Admin (prevents uninstall)"
+            android:text="Device Admin"
             android:layout_marginBottom="8dp" />
 
         <Button
             android:id="@+id/btn_enable_accessibility"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Enable Blocking Service (Accessibility)"
+            android:text="Blocking Service"
             android:layout_marginBottom="16dp" />
 
         <!-- ── Password / Unlock section ───────────────────────── -->
@@ -105,6 +86,33 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Lock Now"
+            android:visibility="gone"
+            android:layout_marginBottom="16dp" />
+
+        <!-- ── Config import/export ────────────────────────────── -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Configuration"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif"
+            android:textColor="@color/white"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="4dp" />
+
+        <Button
+            android:id="@+id/btn_export_config"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Export Config to Clipboard"
+            android:layout_marginBottom="4dp" />
+
+        <Button
+            android:id="@+id/btn_import_config"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Import Config from Clipboard"
             android:visibility="gone"
             android:layout_marginBottom="16dp" />
 

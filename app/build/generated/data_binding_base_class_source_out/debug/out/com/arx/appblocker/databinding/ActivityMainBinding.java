@@ -22,12 +22,6 @@ public final class ActivityMainBinding implements ViewBinding {
   private final ScrollView rootView;
 
   @NonNull
-  public final TextView bannerAccessibility;
-
-  @NonNull
-  public final TextView bannerAdmin;
-
-  @NonNull
   public final TextView bannerUnlock;
 
   @NonNull
@@ -44,6 +38,12 @@ public final class ActivityMainBinding implements ViewBinding {
 
   @NonNull
   public final Button btnEnableAdmin;
+
+  @NonNull
+  public final Button btnExportConfig;
+
+  @NonNull
+  public final Button btnImportConfig;
 
   @NonNull
   public final Button btnLockNow;
@@ -63,22 +63,22 @@ public final class ActivityMainBinding implements ViewBinding {
   @NonNull
   public final RecyclerView rvRequiredApps;
 
-  private ActivityMainBinding(@NonNull ScrollView rootView, @NonNull TextView bannerAccessibility,
-      @NonNull TextView bannerAdmin, @NonNull TextView bannerUnlock, @NonNull Button btnAddApp,
-      @NonNull Button btnAddRequiredApp, @NonNull Button btnAddScreen,
+  private ActivityMainBinding(@NonNull ScrollView rootView, @NonNull TextView bannerUnlock,
+      @NonNull Button btnAddApp, @NonNull Button btnAddRequiredApp, @NonNull Button btnAddScreen,
       @NonNull Button btnEnableAccessibility, @NonNull Button btnEnableAdmin,
-      @NonNull Button btnLockNow, @NonNull Button btnSetPassword, @NonNull Button btnUnlock,
+      @NonNull Button btnExportConfig, @NonNull Button btnImportConfig, @NonNull Button btnLockNow,
+      @NonNull Button btnSetPassword, @NonNull Button btnUnlock,
       @NonNull RecyclerView rvBlockedApps, @NonNull RecyclerView rvBlockedScreens,
       @NonNull RecyclerView rvRequiredApps) {
     this.rootView = rootView;
-    this.bannerAccessibility = bannerAccessibility;
-    this.bannerAdmin = bannerAdmin;
     this.bannerUnlock = bannerUnlock;
     this.btnAddApp = btnAddApp;
     this.btnAddRequiredApp = btnAddRequiredApp;
     this.btnAddScreen = btnAddScreen;
     this.btnEnableAccessibility = btnEnableAccessibility;
     this.btnEnableAdmin = btnEnableAdmin;
+    this.btnExportConfig = btnExportConfig;
+    this.btnImportConfig = btnImportConfig;
     this.btnLockNow = btnLockNow;
     this.btnSetPassword = btnSetPassword;
     this.btnUnlock = btnUnlock;
@@ -114,18 +114,6 @@ public final class ActivityMainBinding implements ViewBinding {
     // This is done to optimize the compiled bytecode for size and performance.
     int id;
     missingId: {
-      id = R.id.banner_accessibility;
-      TextView bannerAccessibility = ViewBindings.findChildViewById(rootView, id);
-      if (bannerAccessibility == null) {
-        break missingId;
-      }
-
-      id = R.id.banner_admin;
-      TextView bannerAdmin = ViewBindings.findChildViewById(rootView, id);
-      if (bannerAdmin == null) {
-        break missingId;
-      }
-
       id = R.id.banner_unlock;
       TextView bannerUnlock = ViewBindings.findChildViewById(rootView, id);
       if (bannerUnlock == null) {
@@ -159,6 +147,18 @@ public final class ActivityMainBinding implements ViewBinding {
       id = R.id.btn_enable_admin;
       Button btnEnableAdmin = ViewBindings.findChildViewById(rootView, id);
       if (btnEnableAdmin == null) {
+        break missingId;
+      }
+
+      id = R.id.btn_export_config;
+      Button btnExportConfig = ViewBindings.findChildViewById(rootView, id);
+      if (btnExportConfig == null) {
+        break missingId;
+      }
+
+      id = R.id.btn_import_config;
+      Button btnImportConfig = ViewBindings.findChildViewById(rootView, id);
+      if (btnImportConfig == null) {
         break missingId;
       }
 
@@ -198,9 +198,9 @@ public final class ActivityMainBinding implements ViewBinding {
         break missingId;
       }
 
-      return new ActivityMainBinding((ScrollView) rootView, bannerAccessibility, bannerAdmin,
-          bannerUnlock, btnAddApp, btnAddRequiredApp, btnAddScreen, btnEnableAccessibility,
-          btnEnableAdmin, btnLockNow, btnSetPassword, btnUnlock, rvBlockedApps, rvBlockedScreens,
+      return new ActivityMainBinding((ScrollView) rootView, bannerUnlock, btnAddApp,
+          btnAddRequiredApp, btnAddScreen, btnEnableAccessibility, btnEnableAdmin, btnExportConfig,
+          btnImportConfig, btnLockNow, btnSetPassword, btnUnlock, rvBlockedApps, rvBlockedScreens,
           rvRequiredApps);
     }
     String missingId = rootView.getResources().getResourceName(id);

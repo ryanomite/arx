@@ -94,6 +94,7 @@ object AuthManager {
         return maxOf(0L, UNLOCK_ACTIVE_DURATION_MS - elapsed)
     }
 
+    @Suppress("UNUSED_PARAMETER")
     fun lock(context: Context) {
         unlockWaitStartMs = null
         unlockActiveStartMs = null

@@ -4,6 +4,7 @@
     <color name="lime_accent">#CCFF00</color>
     <color name="lime_dark">#558B2F</color>
     <color name="lime_primary">#8BC34A</color>
+    <color name="orange">#FF9800</color>
     <color name="white">#FFFFFF</color>
     <string name="accessibility_service_description">Monitors foreground apps and blocks restricted ones.</string>
     <string name="accessibility_service_label">Arx Blocking Service</string>

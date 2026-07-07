@@ -23,6 +23,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.arx.appblocker.R
 import com.arx.appblocker.admin.BlockerDeviceAdminReceiver
 import com.arx.appblocker.data.AuthManager
 import com.arx.appblocker.data.BlockedApps
@@ -449,6 +450,7 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    @Suppress("UNUSED_PARAMETER")
     private fun allowSystemApp(pkg: String) = false
 
     private fun ensureRequiredAppMonitorRunning() {
