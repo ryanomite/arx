@@ -8,9 +8,11 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.provider.Settings
 import android.text.Editable
 import android.text.InputType
@@ -40,6 +42,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var adapter: BlockedAppsAdapter
     private lateinit var requiredAdapter: BlockedAppsAdapter
     private lateinit var screensAdapter: BlockedScreensAdapter
+    private var serviceWarningShown = false
 
     private val deviceAdminComponent by lazy {
         ComponentName(this, BlockerDeviceAdminReceiver::class.java)
@@ -103,6 +106,8 @@ class MainActivity : AppCompatActivity() {
         if (AuthManager.isUnlocked(this) || AuthManager.isUnlockPending(this)) {
             handler.postDelayed(countdownTick, 1_000)
         }
+        requestBatteryOptimizationExemption()
+        warnIfAccessibilityDisabled()
     }
 
     override fun onPause() {
@@ -115,14 +120,33 @@ class MainActivity : AppCompatActivity() {
     private fun updateServiceButtons() {
         val adminActive = dpm.isAdminActive(deviceAdminComponent)
         val accessibilityActive = isAccessibilityServiceEnabled()
+        val locked = AuthManager.hasPassword(this) && !AuthManager.isUnlocked(this)
 
-        binding.btnEnableAdmin.text = if (adminActive) "Disable Device Admin" else "Enable Device Admin"
-        binding.btnEnableAdmin.backgroundTintList = if (adminActive) null
-            else ColorStateList.valueOf(ContextCompat.getColor(this, R.color.orange))
+        val greenTint = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.lime_primary))
+        val orangeTint = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.orange))
+        val grayTint = ColorStateList.valueOf(Color.GRAY)
 
-        binding.btnEnableAccessibility.text = if (accessibilityActive) "Disable Blocking Service" else "Enable Blocking Service"
-        binding.btnEnableAccessibility.backgroundTintList = if (accessibilityActive) null
-            else ColorStateList.valueOf(ContextCompat.getColor(this, R.color.orange))
+        // Device Admin button: locked → can't disable (can still enable)
+        if (adminActive && locked) {
+            binding.btnEnableAdmin.text = "Device Admin (Locked)"
+            binding.btnEnableAdmin.backgroundTintList = grayTint
+            binding.btnEnableAdmin.isEnabled = false
+        } else {
+            binding.btnEnableAdmin.text = if (adminActive) "Disable Device Admin" else "Enable Device Admin"
+            binding.btnEnableAdmin.backgroundTintList = if (adminActive) greenTint else orangeTint
+            binding.btnEnableAdmin.isEnabled = true
+        }
+
+        // Accessibility button: locked → can't disable (can still enable)
+        if (accessibilityActive && locked) {
+            binding.btnEnableAccessibility.text = "Blocking Service (Locked)"
+            binding.btnEnableAccessibility.backgroundTintList = grayTint
+            binding.btnEnableAccessibility.isEnabled = false
+        } else {
+            binding.btnEnableAccessibility.text = if (accessibilityActive) "Disable Blocking Service" else "Enable Blocking Service"
+            binding.btnEnableAccessibility.backgroundTintList = if (accessibilityActive) greenTint else orangeTint
+            binding.btnEnableAccessibility.isEnabled = true
+        }
     }
 
     // ── unlock section ─────────────────────────────────────────────────────────
@@ -171,7 +195,7 @@ class MainActivity : AppCompatActivity() {
             screensAdapter.updateList(BlockedScreens.getAll(this))
         } else {
             binding.bannerUnlock.visibility = View.GONE
-            binding.btnImportConfig.visibility = View.GONE
+            binding.btnImportConfig.visibility = if (hasPassword) View.GONE else View.VISIBLE
             adapter.setRemoveCallback(null)
             requiredAdapter.setRemoveCallback(null)
             screensAdapter.setRemoveCallback(null)
@@ -238,7 +262,7 @@ class MainActivity : AppCompatActivity() {
                     !AuthManager.checkPassword(this, raw) ->
                         toast("Incorrect password.")
                     else -> {
-                        AuthManager.beginUnlockWait()
+                        AuthManager.beginUnlockWait(this@MainActivity)
                         updateUnlockSection()
                         handler.postDelayed(countdownTick, 1_000)
                         toast("20-minute wait started. Unlock will auto-lock 10 minutes after activation.")
@@ -297,6 +321,47 @@ class MainActivity : AppCompatActivity() {
         }
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+
+    // ── battery optimization ─────────────────────────────────────────────────
+
+    private fun requestBatteryOptimizationExemption() {
+        val prefs = getSharedPreferences("arx_ui", MODE_PRIVATE)
+        if (prefs.getBoolean("battery_exempt_asked", false)) return
+
+        val pm = getSystemService(POWER_SERVICE) as PowerManager
+        if (pm.isIgnoringBatteryOptimizations(packageName)) return
+
+        prefs.edit().putBoolean("battery_exempt_asked", true).apply()
+
+        AlertDialog.Builder(this)
+            .setTitle("Keep Arx Running")
+            .setMessage("Android's battery optimization may stop Arx from blocking apps in the background. Allow Arx to run without restrictions?")
+            .setPositiveButton("Allow") { _, _ ->
+                val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                    data = Uri.parse("package:$packageName")
+                }
+                startActivity(intent)
+            }
+            .setNegativeButton("Skip", null)
+            .show()
+    }
+
+    // ── accessibility health warning ────────────────────────────────────────
+
+    private fun warnIfAccessibilityDisabled() {
+        if (serviceWarningShown) return
+        if (isAccessibilityServiceEnabled()) return
+        serviceWarningShown = true
+
+        AlertDialog.Builder(this)
+            .setTitle("Blocking Service Disabled")
+            .setMessage("The Arx Blocking Service is not running. Apps and settings will not be blocked.")
+            .setPositiveButton("Open Settings") { _, _ ->
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+            .setNegativeButton("Dismiss", null)
+            .show()
+    }
 
     // ── app picker ─────────────────────────────────────────────────────────────
 
@@ -373,7 +438,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun importConfig() {
-        if (!AuthManager.isUnlocked(this)) {
+        if (!AuthManager.isUnlocked(this) && AuthManager.hasPassword(this)) {
             Toast.makeText(this, "Cannot import while locked. Unlock first.", Toast.LENGTH_LONG).show()
             return
         }
@@ -469,6 +534,11 @@ class MainActivity : AppCompatActivity() {
             "VPN  (com.android.settings)",
             "Private DNS  (com.android.settings)",
             "Accessibility  (com.android.settings)",
+            "App info  (com.android.settings)",
+            "App battery usage  (com.android.settings)",
+            "Arx Blocking Service  (com.android.settings)",
+            "Privacy controls  (com.android.settings)",
+            "Security & privacy  (com.android.settings)",
             "Custom…"
         )
         AlertDialog.Builder(this)
@@ -478,7 +548,12 @@ class MainActivity : AppCompatActivity() {
                     0 -> addScreenRule("com.android.settings", "VPN")
                     1 -> addScreenRule("com.android.settings", "Private DNS")
                     2 -> addScreenRule("com.android.settings", "Accessibility")
-                    3 -> showCustomScreenDialog()
+                    3 -> addScreenRule("com.android.settings", "App info")
+                    4 -> addScreenRule("com.android.settings", "App battery usage")
+                    5 -> addScreenRule("com.android.settings", "Arx Blocking Service")
+                    6 -> addScreenRule("com.android.settings", "Privacy controls")
+                    7 -> addScreenRule("com.android.settings", "Security & privacy")
+                    8 -> showCustomScreenDialog()
                 }
             }
             .setNegativeButton("Cancel", null)
@@ -528,6 +603,10 @@ class MainActivity : AppCompatActivity() {
     // ── admin / accessibility ──────────────────────────────────────────────────
 
     private fun toggleDeviceAdmin() {
+        if (AuthManager.hasPassword(this) && !AuthManager.isUnlocked(this) && dpm.isAdminActive(deviceAdminComponent)) {
+            Toast.makeText(this, "Cannot disable Device Admin while locked", Toast.LENGTH_SHORT).show()
+            return
+        }
         if (dpm.isAdminActive(deviceAdminComponent)) {
             dpm.removeActiveAdmin(deviceAdminComponent)
             Toast.makeText(this, "Device Admin deactivated", Toast.LENGTH_SHORT).show()

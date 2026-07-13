@@ -9,6 +9,8 @@ object AuthManager {
     private const val PREFS_NAME      = "arx_auth"
     private const val KEY_HASH        = "pw_hash"
     private const val KEY_SALT        = "pw_salt"
+    private const val KEY_WAIT_START  = "unlock_wait_start"
+    private const val KEY_ACTIVE_START = "unlock_active_start"
 
     /** Wait 20 minutes after password entry, then unlock for 10 minutes. */
     const val UNLOCK_WAIT_DURATION_MS = 20 * 60 * 1000L
@@ -63,24 +65,29 @@ object AuthManager {
     }
 
     /** Starts the wait period before unlocking. */
-    fun beginUnlockWait() {
-        unlockWaitStartMs = System.currentTimeMillis()
+    fun beginUnlockWait(context: Context) {
+        val now = System.currentTimeMillis()
+        unlockWaitStartMs = now
         unlockActiveStartMs = null
+        prefs(context).edit {
+            putLong(KEY_WAIT_START, now)
+            remove(KEY_ACTIVE_START)
+        }
     }
 
     fun isUnlocked(context: Context): Boolean {
-        promoteOrExpireUnlockState()
+        promoteOrExpireUnlockState(context)
         return unlockActiveStartMs != null
     }
 
     fun isUnlockPending(context: Context): Boolean {
-        promoteOrExpireUnlockState()
+        promoteOrExpireUnlockState(context)
         return unlockWaitStartMs != null
     }
 
     /** Milliseconds remaining until temporary unlock begins (0 when none pending). */
     fun remainingWaitMs(context: Context): Long {
-        promoteOrExpireUnlockState()
+        promoteOrExpireUnlockState(context)
         val start = unlockWaitStartMs ?: return 0L
         val elapsed = System.currentTimeMillis() - start
         return maxOf(0L, UNLOCK_WAIT_DURATION_MS - elapsed)
@@ -88,7 +95,7 @@ object AuthManager {
 
     /** Milliseconds remaining until auto-relock (0 when currently locked or waiting). */
     fun remainingUnlockMs(context: Context): Long {
-        promoteOrExpireUnlockState()
+        promoteOrExpireUnlockState(context)
         val start = unlockActiveStartMs ?: return 0L
         val elapsed = System.currentTimeMillis() - start
         return maxOf(0L, UNLOCK_ACTIVE_DURATION_MS - elapsed)
@@ -98,6 +105,10 @@ object AuthManager {
     fun lock(context: Context) {
         unlockWaitStartMs = null
         unlockActiveStartMs = null
+        prefs(context).edit {
+            remove(KEY_WAIT_START)
+            remove(KEY_ACTIVE_START)
+        }
     }
 
     // ── internals ──────────────────────────────────────────────────────────────
@@ -108,18 +119,32 @@ object AuthManager {
             .joinToString("") { "%02x".format(it) }
     }
 
-    private fun promoteOrExpireUnlockState() {
+    private fun promoteOrExpireUnlockState(context: Context) {
         val now = System.currentTimeMillis()
+
+        // Load from prefs if in-memory values are null (e.g. different process).
+        if (unlockWaitStartMs == null && unlockActiveStartMs == null) {
+            val p = prefs(context)
+            val diskWait = p.getLong(KEY_WAIT_START, 0L)
+            val diskActive = p.getLong(KEY_ACTIVE_START, 0L)
+            if (diskWait > 0L) unlockWaitStartMs = diskWait
+            else if (diskActive > 0L) unlockActiveStartMs = diskActive
+        }
 
         val waitStart = unlockWaitStartMs
         if (waitStart != null && now - waitStart >= UNLOCK_WAIT_DURATION_MS) {
             unlockWaitStartMs = null
             unlockActiveStartMs = now
+            prefs(context).edit {
+                remove(KEY_WAIT_START)
+                putLong(KEY_ACTIVE_START, now)
+            }
         }
 
         val activeStart = unlockActiveStartMs
         if (activeStart != null && now - activeStart >= UNLOCK_ACTIVE_DURATION_MS) {
             unlockActiveStartMs = null
+            prefs(context).edit { remove(KEY_ACTIVE_START) }
         }
     }
 

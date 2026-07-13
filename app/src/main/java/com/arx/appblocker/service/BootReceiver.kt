@@ -8,12 +8,19 @@ import androidx.core.content.ContextCompat
 import com.arx.appblocker.data.RequiredApps
 
 /**
- * On boot, check whether the Accessibility Service is still enabled.
+ * On boot (or app update), check whether the Accessibility Service is still enabled.
  * If not, bring the user back to the main activity so they re-enable it.
  */
 class BootReceiver : BroadcastReceiver() {
+
+    private val handledActions = setOf(
+        Intent.ACTION_BOOT_COMPLETED,
+        "android.intent.action.QUICKBOOT_POWERON",
+        Intent.ACTION_MY_PACKAGE_REPLACED
+    )
+
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        if (intent.action !in handledActions) return
         if (!isAccessibilityServiceEnabled(context)) {
             val launch = context.packageManager
                 .getLaunchIntentForPackage(context.packageName)
