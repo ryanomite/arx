@@ -5,12 +5,10 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context.CONNECTIVITY_SERVICE
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -94,14 +92,24 @@ class RequiredAppMonitorService : Service() {
             return
         }
 
-        // App is not running — try to restart it
-        val launchSuccess = if (isManagedApp(packageName)) {
-            tryStartManagedAppService(packageName)
-        } else {
-            tryStartAppActivity(packageName)
+        // App is not running — try to start its service directly, then fall back to activity
+        var started = tryStartVpnService(packageName)
+        if (!started) {
+            started = tryStartAppActivity(packageName)
         }
 
-        if (launchSuccess) {
+        // Re-check whether the app is actually running now.
+        // An activity that just shows an error dialog won't leave a persistent process.
+        val runningNow = activityManager.runningAppProcesses.orEmpty().any { process ->
+            process.processName == packageName ||
+                process.processName.startsWith("$packageName:") ||
+                process.pkgList?.contains(packageName) == true
+        } ||
+            activityManager.getRunningServices(Int.MAX_VALUE)
+                .orEmpty()
+                .any { it.service.packageName == packageName }
+
+        if (runningNow) {
             consecutiveFailures.remove(packageName)
         } else {
             val failures = (consecutiveFailures[packageName] ?: 0) + 1
@@ -128,12 +136,7 @@ class RequiredAppMonitorService : Service() {
         }
     }
 
-    private fun isManagedApp(packageName: String): Boolean {
-        val dpm = getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
-        return dpm.isDeviceOwnerApp(packageName) || dpm.isProfileOwnerApp(packageName)
-    }
-
-    private fun tryStartManagedAppService(packageName: String): Boolean {
+    private fun tryStartVpnService(packageName: String): Boolean {
         return try {
             @Suppress("DEPRECATION")
             val packageInfo = packageManager.getPackageInfo(packageName, PackageManager.GET_SERVICES)
@@ -146,13 +149,13 @@ class RequiredAppMonitorService : Service() {
                         component = ComponentName(packageName, serviceInfo.name)
                     }
                     startForegroundService(intent)
-                    Log.i(TAG, "Started service ${serviceInfo.name} for managed app $packageName")
+                    Log.i(TAG, "Started service ${serviceInfo.name} for $packageName")
                     return true
                 } catch (_: Exception) { }
             }
             false
         } catch (e: Exception) {
-            Log.w(TAG, "Failed to query services for managed app $packageName: ${e.message}")
+            Log.w(TAG, "Failed to query services for $packageName: ${e.message}")
             false
         }
     }
