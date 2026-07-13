@@ -5,9 +5,13 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.app.admin.DevicePolicyManager
+import android.content.ComponentName
 import android.content.Context.CONNECTIVITY_SERVICE
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
@@ -15,13 +19,17 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.provider.Settings
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.arx.appblocker.R
 import com.arx.appblocker.data.RequiredApps
+import com.arx.appblocker.ui.BlockingActivity
 
 class RequiredAppMonitorService : Service() {
 
     private val handler = Handler(Looper.getMainLooper())
+    private val consecutiveFailures = mutableMapOf<String, Int>()
+
     private val poller = object : Runnable {
         override fun run() {
             val requiredPackages = RequiredApps.getAll(this@RequiredAppMonitorService)
@@ -67,6 +75,9 @@ class RequiredAppMonitorService : Service() {
     private fun ensureRequiredAppRunning(packageName: String) {
         if (isVpnActive()) return
 
+        // If overlay is already showing for this package, don't interfere
+        if (packageName in overlayShowing) return
+
         val activityManager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val runningProcesses = activityManager.runningAppProcesses.orEmpty()
         val isRunning = runningProcesses.any { process ->
@@ -78,13 +89,83 @@ class RequiredAppMonitorService : Service() {
                 .orEmpty()
                 .any { it.service.packageName == packageName }
 
-        if (isRunning) return
-
-        val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
-            ?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
-        if (launchIntent != null) {
-            startActivity(launchIntent)
+        if (isRunning) {
+            consecutiveFailures.remove(packageName)
+            return
         }
+
+        // App is not running — try to restart it
+        val launchSuccess = if (isManagedApp(packageName)) {
+            tryStartManagedAppService(packageName)
+        } else {
+            tryStartAppActivity(packageName)
+        }
+
+        if (launchSuccess) {
+            consecutiveFailures.remove(packageName)
+        } else {
+            val failures = (consecutiveFailures[packageName] ?: 0) + 1
+            consecutiveFailures[packageName] = failures
+            if (failures >= 2) {
+                showVpnRestartOverlay(packageName)
+            }
+        }
+    }
+
+    private fun tryStartAppActivity(packageName: String): Boolean {
+        return try {
+            val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
+                ?.apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+            if (launchIntent != null) {
+                startActivity(launchIntent)
+                true
+            } else {
+                false
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to start activity for $packageName: ${e.message}")
+            false
+        }
+    }
+
+    private fun isManagedApp(packageName: String): Boolean {
+        val dpm = getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
+        return dpm.isDeviceOwnerApp(packageName) || dpm.isProfileOwnerApp(packageName)
+    }
+
+    private fun tryStartManagedAppService(packageName: String): Boolean {
+        return try {
+            @Suppress("DEPRECATION")
+            val packageInfo = packageManager.getPackageInfo(packageName, PackageManager.GET_SERVICES)
+            val services = packageInfo.services ?: return false
+
+            for (serviceInfo in services) {
+                if (serviceInfo.name.isEmpty()) continue
+                try {
+                    val intent = Intent().apply {
+                        component = ComponentName(packageName, serviceInfo.name)
+                    }
+                    startForegroundService(intent)
+                    Log.i(TAG, "Started service ${serviceInfo.name} for managed app $packageName")
+                    return true
+                } catch (_: Exception) { }
+            }
+            false
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to query services for managed app $packageName: ${e.message}")
+            false
+        }
+    }
+
+    private fun showVpnRestartOverlay(packageName: String) {
+        overlayShowing.add(packageName)
+        val intent = Intent(this, BlockingActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(BlockingActivity.EXTRA_VPN_RESTART_PACKAGE, packageName)
+        }
+        startActivity(intent)
     }
 
     private fun checkAccessibilityServiceHealth() {
@@ -147,10 +228,14 @@ class RequiredAppMonitorService : Service() {
     }
 
     companion object {
+        private const val TAG = "ArxMonitor"
         private const val CHANNEL_ID = "required_app_monitor"
         private const val HEALTH_CHANNEL_ID = "service_health"
         private const val NOTIFICATION_ID = 1001
         private const val ACCESSIBILITY_HEALTH_NOTIFICATION_ID = 1002
         private const val CHECK_INTERVAL_MS = 30_000L
+
+        /** Packages whose VPN-restart overlay is currently showing. */
+        val overlayShowing = mutableSetOf<String>()
     }
 }

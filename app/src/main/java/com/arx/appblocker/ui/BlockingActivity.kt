@@ -6,32 +6,53 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
 import com.arx.appblocker.R
+import com.arx.appblocker.service.RequiredAppMonitorService
 
 /**
- * Full-screen activity shown on top of a blocked app.
- * The only action is to go home.
+ * Full-screen overlay shown on top of a blocked app, or as a VPN restart reminder.
  */
 class BlockingActivity : Activity() {
 
     companion object {
         const val EXTRA_BLOCKED_PACKAGE = "blocked_package"
+        const val EXTRA_VPN_RESTART_PACKAGE = "vpn_restart_package"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_blocking)
 
-        val pkg = intent.getStringExtra(EXTRA_BLOCKED_PACKAGE) ?: ""
-        findViewById<TextView>(R.id.tv_blocked_message).text =
-            getString(R.string.blocked_message, pkg)
-
-        findViewById<Button>(R.id.btn_go_home).setOnClickListener {
-            goHome()
+        val vpnPkg = intent.getStringExtra(EXTRA_VPN_RESTART_PACKAGE)
+        if (vpnPkg != null) {
+            // VPN restart mode: dismissible overlay
+            findViewById<TextView>(R.id.tv_blocked_message).text =
+                getString(R.string.vpn_restart_message, vpnPkg)
+            findViewById<Button>(R.id.btn_go_home).apply {
+                text = "Dismiss"
+               setOnClickListener {
+                   RequiredAppMonitorService.overlayShowing.remove(vpnPkg)
+                   finish()
+               }
+            }
+        } else {
+            // Normal blocking mode
+            val pkg = intent.getStringExtra(EXTRA_BLOCKED_PACKAGE) ?: ""
+            findViewById<TextView>(R.id.tv_blocked_message).text =
+                getString(R.string.blocked_message, pkg)
+            findViewById<Button>(R.id.btn_go_home).setOnClickListener {
+                goHome()
+            }
         }
     }
 
     override fun onBackPressed() {
-        goHome()
+        val vpnPkg = intent.getStringExtra(EXTRA_VPN_RESTART_PACKAGE)
+        if (vpnPkg != null) {
+            RequiredAppMonitorService.overlayShowing.remove(vpnPkg)
+            finish()
+        } else {
+            goHome()
+        }
     }
 
     private fun goHome() {
@@ -41,12 +62,5 @@ class BlockingActivity : Activity() {
         }
         startActivity(home)
         finish()
-    }
-
-    // Re-show ourselves if the user somehow navigates back to the blocked app
-    override fun onResume() {
-        super.onResume()
-        // The accessibility service will re-trigger if they go back to the blocked app,
-        // so no extra work needed here.
     }
 }

@@ -3,4 +3,5 @@
     <string name="accessibility_service_label">Arx Blocking Service</string>
     <string name="accessibility_service_description">Monitors foreground apps and blocks restricted ones.</string>
     <string name="blocked_message">"%s" is blocked on this device.</string>
+    <string name="vpn_restart_message">"%s" is not running. Please restart it from Quick Settings to keep your device protected.</string>
 </resources>
