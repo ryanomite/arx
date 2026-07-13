@@ -71,7 +71,10 @@ class RequiredAppMonitorService : Service() {
 
     @Suppress("DEPRECATION")
     private fun ensureRequiredAppRunning(packageName: String) {
-        if (isVpnActive()) return
+        if (isVpnActive()) {
+            overlayShowing.clear()
+            return
+        }
 
         // If overlay is already showing for this package, don't interfere
         if (packageName in overlayShowing) return

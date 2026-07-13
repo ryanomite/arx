@@ -64,12 +64,13 @@ object BlockedScreens {
 
     /**
      * Returns true if any stored rule matches both the given package name and
-     * the given window title (case-insensitive keyword contains check).
+     * either the window title or the class name (case-insensitive keyword contains check).
      */
-    fun matches(context: Context, packageName: String, windowTitle: String): Boolean {
+    fun matches(context: Context, packageName: String, windowTitle: String, className: String = ""): Boolean {
         return getAll(context).any { rule ->
             rule.packageName == packageName &&
-                windowTitle.contains(rule.titleKeyword, ignoreCase = true)
+                (windowTitle.contains(rule.titleKeyword, ignoreCase = true) ||
+                    className.contains(rule.titleKeyword, ignoreCase = true))
         }
     }
 

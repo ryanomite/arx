@@ -20,12 +20,11 @@ class BlockerAccessibilityService : AccessibilityService() {
         // Skip all blocking once unlock is active
         if (AuthManager.isUnlocked(this)) return
 
+        val windowTitle = event.text.joinToString(" ") { it ?: "" }
+        val className = event.className?.toString() ?: ""
+
         val shouldBlock = BlockedApps.contains(this, pkg) ||
-            run {
-                // Collect all text from the event (window title, content descriptions, etc.)
-                val windowTitle = event.text.joinToString(" ") { it ?: "" }
-                BlockedScreens.matches(this, pkg, windowTitle)
-            }
+            BlockedScreens.matches(this, pkg, windowTitle, className)
 
         if (shouldBlock) {
             val intent = Intent(this, BlockingActivity::class.java).apply {
