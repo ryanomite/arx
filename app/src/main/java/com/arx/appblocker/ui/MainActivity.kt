@@ -30,6 +30,7 @@ import com.arx.appblocker.admin.BlockerDeviceAdminReceiver
 import com.arx.appblocker.data.AuthManager
 import com.arx.appblocker.data.BlockedApps
 import com.arx.appblocker.data.BlockedScreens
+import com.arx.appblocker.data.FailureTracker
 import com.arx.appblocker.data.RequiredApps
 import com.arx.appblocker.databinding.ActivityMainBinding
 import com.arx.appblocker.service.RequiredAppMonitorService
@@ -93,6 +94,22 @@ class MainActivity : AppCompatActivity() {
         binding.btnLockNow.setOnClickListener { lockNow() }
         binding.btnExportConfig.setOnClickListener { exportConfig() }
         binding.btnImportConfig.setOnClickListener { importConfig() }
+
+        binding.btnLogFailure.setOnClickListener {
+            FailureTracker.logFailure(this)
+            toast("Failure logged")
+            updateFailureSection()
+        }
+        binding.btnLogFailure.backgroundTintList =
+            ColorStateList.valueOf(ContextCompat.getColor(this, R.color.orange))
+
+        binding.etWebhookUrl.setText(FailureTracker.getWebhookUrl(this))
+        binding.etWebhookUrl.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus) {
+                val url = binding.etWebhookUrl.text.toString().trim()
+                FailureTracker.setWebhookUrl(this, url)
+            }
+        }
     }
 
     override fun onResume() {
@@ -102,6 +119,7 @@ class MainActivity : AppCompatActivity() {
         requiredAdapter.updateList(RequiredApps.getAll(this).toMutableList())
         screensAdapter.updateList(BlockedScreens.getAll(this))
         ensureRequiredAppMonitorRunning()
+        updateFailureSection()
         updateUnlockSection()
         if (AuthManager.isUnlocked(this) || AuthManager.isUnlockPending(this)) {
             handler.postDelayed(countdownTick, 1_000)
@@ -147,6 +165,12 @@ class MainActivity : AppCompatActivity() {
             binding.btnEnableAccessibility.backgroundTintList = if (accessibilityActive) greenTint else orangeTint
             binding.btnEnableAccessibility.isEnabled = true
         }
+    }
+
+    // ── failure section ──────────────────────────────────────────────────────
+
+    private fun updateFailureSection() {
+        binding.tvFailureStreak.text = "Time since last failure: ${FailureTracker.getTimeSinceLastFailure(this)}"
     }
 
     // ── unlock section ─────────────────────────────────────────────────────────
@@ -434,6 +458,8 @@ class MainActivity : AppCompatActivity() {
         }
         root.put("blocked_screens", screens)
         root.put("required_apps", JSONArray(RequiredApps.getAll(this).toList()))
+        root.put("last_failure_ms", FailureTracker.getLastFailureTime(this))
+        root.put("webhook_url", FailureTracker.getWebhookUrl(this))
         return root.toString(2)
     }
 
@@ -480,10 +506,19 @@ class MainActivity : AppCompatActivity() {
                 val pkgs = (0 until arr.length()).map { arr.getString(it) }.toSet()
                 RequiredApps.replaceAll(this, pkgs)
             }
+            if (root.has("last_failure_ms")) {
+                val prefs = getSharedPreferences("arx_failure", MODE_PRIVATE)
+                prefs.edit().putLong("last_failure_ms", root.getLong("last_failure_ms")).apply()
+            }
+            if (root.has("webhook_url")) {
+                FailureTracker.setWebhookUrl(this, root.getString("webhook_url"))
+                binding.etWebhookUrl.setText(FailureTracker.getWebhookUrl(this))
+            }
             Toast.makeText(this, "Configuration imported from clipboard", Toast.LENGTH_LONG).show()
             adapter.updateList(BlockedApps.getAll(this).toMutableList())
             requiredAdapter.updateList(RequiredApps.getAll(this).toMutableList())
             screensAdapter.updateList(BlockedScreens.getAll(this))
+            updateFailureSection()
             updateUnlockSection()
         } catch (e: Exception) {
             Toast.makeText(this, "Invalid config: ${e.message}", Toast.LENGTH_LONG).show()

@@ -20,6 +20,51 @@
             android:textColor="@color/lime_primary"
             android:layout_marginBottom="12dp" />
 
+        <!-- ── Failure streak section ─────────────────────────── -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Self-Control Streak"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif"
+            android:textColor="@color/white"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:id="@+id/tv_failure_streak"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="No failures logged yet"
+            android:textSize="14sp"
+            android:textColor="#AAAAAA"
+            android:layout_marginBottom="8dp" />
+
+        <Button
+            android:id="@+id/btn_log_failure"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Log Failure"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Failure Webhook URL"
+            android:textSize="12sp"
+            android:textColor="#AAAAAA"
+            android:layout_marginBottom="4dp" />
+
+        <EditText
+            android:id="@+id/et_webhook_url"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="https://example.com/webhook"
+            android:inputType="textUri"
+            android:textSize="14sp"
+            android:singleLine="true"
+            android:layout_marginBottom="16dp" />
+
         <!-- Service buttons (labels set dynamically) -->
         <Button
             android:id="@+id/btn_enable_admin"
