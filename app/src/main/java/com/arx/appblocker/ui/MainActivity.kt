@@ -32,6 +32,7 @@ import com.arx.appblocker.data.BlockedApps
 import com.arx.appblocker.data.BlockedScreens
 import com.arx.appblocker.data.FailureTracker
 import com.arx.appblocker.data.RequiredApps
+import com.arx.appblocker.data.WhitelistedApps
 import com.arx.appblocker.databinding.ActivityMainBinding
 import com.arx.appblocker.service.RequiredAppMonitorService
 import org.json.JSONArray
@@ -42,6 +43,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var adapter: BlockedAppsAdapter
     private lateinit var requiredAdapter: BlockedAppsAdapter
+    private lateinit var whitelistAdapter: BlockedAppsAdapter
     private lateinit var screensAdapter: BlockedScreensAdapter
     private var serviceWarningShown = false
 
@@ -80,12 +82,21 @@ class MainActivity : AppCompatActivity() {
         binding.rvRequiredApps.layoutManager = LinearLayoutManager(this)
         binding.rvRequiredApps.adapter = requiredAdapter
 
+        whitelistAdapter = BlockedAppsAdapter(WhitelistedApps.getAll(this).toMutableList())
+        binding.rvWhitelistedApps.layoutManager = LinearLayoutManager(this)
+        binding.rvWhitelistedApps.adapter = whitelistAdapter
+        whitelistAdapter.setRemoveCallback { pkg ->
+            WhitelistedApps.remove(this, pkg)
+            whitelistAdapter.updateList(WhitelistedApps.getAll(this).toMutableList())
+        }
+
         screensAdapter = BlockedScreensAdapter(BlockedScreens.getAll(this).toMutableList())
         binding.rvBlockedScreens.layoutManager = LinearLayoutManager(this)
         binding.rvBlockedScreens.adapter = screensAdapter
 
         binding.btnAddApp.setOnClickListener { showBlockAppPicker() }
         binding.btnAddRequiredApp.setOnClickListener { showRequiredAppPicker() }
+        binding.btnAddWhitelistApp.setOnClickListener { showWhitelistAppPicker() }
         binding.btnAddScreen.setOnClickListener { showScreenPicker() }
         binding.btnEnableAdmin.setOnClickListener { toggleDeviceAdmin() }
         binding.btnEnableAccessibility.setOnClickListener { toggleAccessibility() }
@@ -117,6 +128,7 @@ class MainActivity : AppCompatActivity() {
         updateServiceButtons()
         adapter.updateList(BlockedApps.getAll(this).toMutableList())
         requiredAdapter.updateList(RequiredApps.getAll(this).toMutableList())
+        whitelistAdapter.updateList(WhitelistedApps.getAll(this).toMutableList())
         screensAdapter.updateList(BlockedScreens.getAll(this))
         ensureRequiredAppMonitorRunning()
         updateFailureSection()
@@ -186,6 +198,10 @@ class MainActivity : AppCompatActivity() {
         binding.btnUnlock.visibility = if (hasPassword && !unlocked && !unlockPending) View.VISIBLE else View.GONE
         binding.btnLockNow.visibility = if (unlocked || unlockPending) View.VISIBLE else View.GONE
 
+        // Whitelist can only be added to while unlocked (removal is always allowed)
+        val locked = hasPassword && !unlocked
+        binding.btnAddWhitelistApp.visibility = if (locked) View.GONE else View.VISIBLE
+
         if (unlocked) {
             val sec = (AuthManager.remainingUnlockMs(this) / 1_000).toInt()
             binding.bannerUnlock.visibility = View.VISIBLE
@@ -216,6 +232,7 @@ class MainActivity : AppCompatActivity() {
             screensAdapter.setRemoveCallback(null)
             adapter.updateList(BlockedApps.getAll(this).toMutableList())
             requiredAdapter.updateList(RequiredApps.getAll(this).toMutableList())
+            whitelistAdapter.updateList(WhitelistedApps.getAll(this).toMutableList())
             screensAdapter.updateList(BlockedScreens.getAll(this))
         } else {
             binding.bannerUnlock.visibility = View.GONE
@@ -226,6 +243,7 @@ class MainActivity : AppCompatActivity() {
             // refresh in case status just changed
             adapter.updateList(BlockedApps.getAll(this).toMutableList())
             requiredAdapter.updateList(RequiredApps.getAll(this).toMutableList())
+            whitelistAdapter.updateList(WhitelistedApps.getAll(this).toMutableList())
             screensAdapter.updateList(BlockedScreens.getAll(this))
         }
     }
@@ -412,6 +430,17 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    private fun showWhitelistAppPicker() {
+        showAppPickerDialog(
+            title = "Select app to whitelist",
+            onPackageSelected = { pkg ->
+                WhitelistedApps.add(this, pkg)
+                whitelistAdapter.updateList(WhitelistedApps.getAll(this).toMutableList())
+                Toast.makeText(this, "Whitelisted: $pkg", Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
+
     private fun showAppPickerDialog(title: String, onPackageSelected: (String) -> Unit) {
         val pm = packageManager
         val installedApps = pm.getInstalledApplications(0)
@@ -449,6 +478,7 @@ class MainActivity : AppCompatActivity() {
         root.put("version", 1)
         root.put("password_hash", AuthManager.getStoredHash(this) ?: "")
         root.put("blocked_apps", JSONArray(BlockedApps.getAll(this).toList()))
+        root.put("whitelisted_apps", JSONArray(WhitelistedApps.getAll(this).toList()))
         val screens = JSONArray()
         BlockedScreens.getAll(this).forEach { rule ->
             screens.put(JSONObject().apply {
@@ -493,6 +523,11 @@ class MainActivity : AppCompatActivity() {
                 val pkgs = (0 until arr.length()).map { arr.getString(it) }.toSet()
                 BlockedApps.replaceAll(this, pkgs)
             }
+            if (root.has("whitelisted_apps")) {
+                val arr = root.getJSONArray("whitelisted_apps")
+                val pkgs = (0 until arr.length()).map { arr.getString(it) }.toSet()
+                WhitelistedApps.replaceAll(this, pkgs)
+            }
             if (root.has("blocked_screens")) {
                 val arr = root.getJSONArray("blocked_screens")
                 val rules = (0 until arr.length()).map { i ->
@@ -517,6 +552,7 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "Configuration imported from clipboard", Toast.LENGTH_LONG).show()
             adapter.updateList(BlockedApps.getAll(this).toMutableList())
             requiredAdapter.updateList(RequiredApps.getAll(this).toMutableList())
+            whitelistAdapter.updateList(WhitelistedApps.getAll(this).toMutableList())
             screensAdapter.updateList(BlockedScreens.getAll(this))
             updateFailureSection()
             updateUnlockSection()

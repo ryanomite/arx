@@ -185,6 +185,38 @@
             android:text="+ Block an App"
             android:layout_marginTop="8dp" />
 
+        <!-- ── Whitelisted app list ─────────────────────────────── -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Whitelisted Apps"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif"
+            android:textColor="@color/white"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Whitelisted apps are never blocked, even if they match a blocked app or screen rule. Whitelist entries can only be added while unlocked, but can be removed anytime."
+            android:textSize="12sp"
+            android:textColor="#AAAAAA"
+            android:layout_marginBottom="8dp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_whitelisted_apps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false" />
+
+        <Button
+            android:id="@+id/btn_add_whitelist_app"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+ Whitelist an App"
+            android:layout_marginTop="8dp" />
+
         <!-- ── Required app list ───────────────────────────────── -->
         <TextView
             android:layout_width="wrap_content"

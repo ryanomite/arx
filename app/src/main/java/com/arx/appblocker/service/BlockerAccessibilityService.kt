@@ -20,6 +20,7 @@ import android.view.accessibility.AccessibilityEvent
 import com.arx.appblocker.data.AuthManager
 import com.arx.appblocker.data.BlockedApps
 import com.arx.appblocker.data.BlockedScreens
+import com.arx.appblocker.data.WhitelistedApps
 import com.arx.appblocker.ui.BlockingActivity
 
 class BlockerAccessibilityService : AccessibilityService() {
@@ -55,6 +56,7 @@ class BlockerAccessibilityService : AccessibilityService() {
 
         if (pkg == packageName) return
         if (AuthManager.isUnlocked(this)) return
+        if (WhitelistedApps.contains(this, pkg)) return
 
         val windowTitle = event.text.joinToString(" ") { it ?: "" }
         val className = event.className?.toString() ?: ""
