@@ -365,25 +365,34 @@ class MainActivity : AppCompatActivity() {
         var firstKeyTime = 0L
         attachPasteBlocker(et, onFirstKey = { firstKeyTime = System.currentTimeMillis() })
 
+        fun submit() {
+            val raw = et.text.toString()
+            when {
+                raw.length < UnlockManager.MIN_PASSWORD_LENGTH ->
+                    toast("Password must be at least 20 characters.")
+                firstKeyTime == 0L ->
+                    toast("No keystrokes detected — please type the password.")
+                System.currentTimeMillis() - firstKeyTime < UnlockManager.MIN_TYPING_MS ->
+                    toast("Typed too quickly — please type more slowly.")
+                else -> {
+                    UnlockManager.setPassword1(this, raw)
+                    toast("Password 1 saved.")
+                }
+            }
+        }
+
+        et.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {
+                submit()
+                true
+            } else false
+        }
+
         AlertDialog.Builder(this)
             .setTitle("Set Password 1")
             .setMessage("Minimum 20 characters. Type it — do not paste.")
             .setView(wrapEditText(et))
-            .setPositiveButton("Save") { _, _ ->
-                val raw = et.text.toString()
-                when {
-                    raw.length < UnlockManager.MIN_PASSWORD_LENGTH ->
-                        toast("Password must be at least 20 characters.")
-                    firstKeyTime == 0L ->
-                        toast("No keystrokes detected — please type the password.")
-                    System.currentTimeMillis() - firstKeyTime < UnlockManager.MIN_TYPING_MS ->
-                        toast("Typed too quickly — please type more slowly.")
-                    else -> {
-                        UnlockManager.setPassword1(this, raw)
-                        toast("Password 1 saved.")
-                    }
-                }
-            }
+            .setPositiveButton("Save") { _, _ -> submit() }
             .setNegativeButton("Cancel", null)
             .show()
     }
@@ -405,27 +414,36 @@ class MainActivity : AppCompatActivity() {
         var firstKeyTime = 0L
         attachPasteBlocker(et, onFirstKey = { firstKeyTime = System.currentTimeMillis() })
 
+        fun submit() {
+            val raw = et.text.toString()
+            when {
+                firstKeyTime == 0L ->
+                    toast("Please type the password.")
+                System.currentTimeMillis() - firstKeyTime < UnlockManager.MIN_TYPING_MS ->
+                    toast("Typed too quickly — please type it manually.")
+                !UnlockManager.clearObstacle1(this, raw) -> {
+                    toast("Incorrect password. Both password entries forgotten.")
+                    updateUnlockSection()
+                }
+                else -> {
+                    toast("Obstacle 1 cleared.")
+                    updateUnlockSection()
+                }
+            }
+        }
+
+        et.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {
+                submit()
+                true
+            } else false
+        }
+
         AlertDialog.Builder(this)
             .setTitle("Type Password 1")
             .setMessage("Type your first password to clear obstacle 1.")
             .setView(wrapEditText(et))
-            .setPositiveButton("Clear") { _, _ ->
-                val raw = et.text.toString()
-                when {
-                    firstKeyTime == 0L ->
-                        toast("Please type the password.")
-                    System.currentTimeMillis() - firstKeyTime < UnlockManager.MIN_TYPING_MS ->
-                        toast("Typed too quickly — please type it manually.")
-                    !UnlockManager.clearObstacle1(this, raw) -> {
-                        toast("Incorrect password. Both password entries forgotten.")
-                        updateUnlockSection()
-                    }
-                    else -> {
-                        toast("Obstacle 1 cleared.")
-                        updateUnlockSection()
-                    }
-                }
-            }
+            .setPositiveButton("Submit Password") { _, _ -> submit() }
             .setNegativeButton("Cancel", null)
             .show()
     }
@@ -511,6 +529,7 @@ class MainActivity : AppCompatActivity() {
     private fun buildPasswordEditText(hint: String): EditText =
         EditText(this).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
             this.hint = hint
             setTextColor(Color.BLACK)
             setHintTextColor(Color.DKGRAY)
