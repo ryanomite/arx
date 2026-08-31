@@ -39,6 +39,10 @@ object UnlockManager {
     fun hasBothPasswords(context: Context): Boolean =
         prefs(context).contains(KEY_PW1_HASH) && prefs(context).contains(KEY_PW2_HASH)
 
+    /** The app is only lockable once both passwords AND a schedule window exist. */
+    fun hasCompleteConfig(context: Context): Boolean =
+        hasBothPasswords(context) && getScheduleWindows(context).isNotEmpty()
+
     fun hasPassword1(context: Context): Boolean =
         prefs(context).contains(KEY_PW1_HASH)
 
@@ -88,15 +92,26 @@ object UnlockManager {
     // ── obstacle clearing (in-memory, resets on restart) ───────────────────
 
     fun clearObstacle1(context: Context, raw: String): Boolean {
-        if (!checkPassword1(context, raw)) return false
+        if (!checkPassword1(context, raw)) {
+            resetObstacles()
+            return false
+        }
         pw1Cleared = true
         return true
     }
 
     fun clearObstacle2(context: Context, raw: String): Boolean {
-        if (!checkPassword2(context, raw)) return false
+        if (!checkPassword2(context, raw)) {
+            resetObstacles()
+            return false
+        }
         pw2Cleared = true
         return true
+    }
+
+    private fun resetObstacles() {
+        pw1Cleared = false
+        pw2Cleared = false
     }
 
     fun isObstacle1Cleared(): Boolean = pw1Cleared
@@ -105,9 +120,15 @@ object UnlockManager {
     // ── unlock / lock ──────────────────────────────────────────────────────
 
     fun attemptUnlock(context: Context): UnlockResult {
-        if (!pw1Cleared || !pw2Cleared) return UnlockResult.ObstaclesNotCleared
+        if (!pw1Cleared || !pw2Cleared) {
+            resetObstacles()
+            return UnlockResult.ObstaclesNotCleared
+        }
 
-        val centralTime = fetchNtpCentralTime() ?: return UnlockResult.NtpUnavailable
+        val centralTime = fetchNtpCentralTime() ?: run {
+            resetObstacles()
+            return UnlockResult.NtpUnavailable
+        }
 
         if (!isInScheduleWindow(context, centralTime)) {
             val windows = getScheduleWindows(context)
@@ -121,21 +142,20 @@ object UnlockManager {
                         if (w.endHour < 12) "${w.endHour}am" else "${w.endHour - 12}pm"
                 "${w.day.name.lowercase().replaceFirstChar { it.uppercase() }} $start–$end"
             }
+            resetObstacles()
             return UnlockResult.OutsideWindow(centralTime, windowDesc)
         }
 
         prefs(context).edit { putBoolean(KEY_UNLOCKED, true) }
-        pw1Cleared = false
-        pw2Cleared = false
+        resetObstacles()
         return UnlockResult.Success
     }
 
     fun isUnlocked(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_UNLOCKED, false)
+        !hasCompleteConfig(context) || prefs(context).getBoolean(KEY_UNLOCKED, false)
 
     fun lock(context: Context) {
-        pw1Cleared = false
-        pw2Cleared = false
+        resetObstacles()
         prefs(context).edit { putBoolean(KEY_UNLOCKED, false) }
     }
 
@@ -159,6 +179,9 @@ object UnlockManager {
             defaultWindows()
         }
     }
+
+    fun hasScheduleWindows(context: Context): Boolean =
+        getScheduleWindows(context).isNotEmpty()
 
     fun addScheduleWindow(context: Context, day: DayOfWeek, startHour: Int, endHour: Int) {
         val windows = getScheduleWindows(context).toMutableList()
@@ -186,11 +209,7 @@ object UnlockManager {
         prefs(context).edit { putString(KEY_WINDOWS, arr.toString()) }
     }
 
-    private fun defaultWindows(): List<ScheduleWindow> = listOf(
-        ScheduleWindow(DayOfWeek.SUNDAY, 8, 10),
-        ScheduleWindow(DayOfWeek.MONDAY, 8, 10),
-        ScheduleWindow(DayOfWeek.TUESDAY, 8, 10),
-    )
+    private fun defaultWindows(): List<ScheduleWindow> = emptyList()
 
     private fun isInScheduleWindow(context: Context, now: ZonedDateTime): Boolean {
         val windows = getScheduleWindows(context)

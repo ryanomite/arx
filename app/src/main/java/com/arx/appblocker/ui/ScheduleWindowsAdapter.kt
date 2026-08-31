@@ -11,7 +11,7 @@ import com.arx.appblocker.data.UnlockManager.ScheduleWindow
 
 class ScheduleWindowsAdapter(
     private val items: MutableList<ScheduleWindow>,
-    private val onRemove: ((Int) -> Unit)?
+    private var onRemove: ((Int) -> Unit)?
 ) : RecyclerView.Adapter<ScheduleWindowsAdapter.VH>() {
 
     class VH(view: View) : RecyclerView.ViewHolder(view) {
@@ -31,8 +31,11 @@ class ScheduleWindowsAdapter(
         val end = formatHour(window.endHour)
         holder.label.text = "${window.day.name.lowercase().replaceFirstChar { it.uppercase() }}: $start – $end"
 
-        holder.btnRemove.setOnClickListener {
-            onRemove?.invoke(position)
+        if (onRemove != null) {
+            holder.btnRemove.visibility = View.VISIBLE
+            holder.btnRemove.setOnClickListener { onRemove?.invoke(position) }
+        } else {
+            holder.btnRemove.visibility = View.GONE
         }
     }
 
@@ -41,6 +44,11 @@ class ScheduleWindowsAdapter(
     fun updateList(newItems: MutableList<ScheduleWindow>) {
         items.clear()
         items.addAll(newItems.sortedBy { it.day.value * 100 + it.startHour })
+        notifyDataSetChanged()
+    }
+
+    fun setRemoveCallback(callback: ((Int) -> Unit)?) {
+        onRemove = callback
         notifyDataSetChanged()
     }
 

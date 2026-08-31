@@ -134,7 +134,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Clearing all three obstacles grants access, but only during a configured time window each week."
+            android:text="Unlocked whenever both passwords and a time window are not all set, or after a successful unlock. To lock: set both passwords AND at least one window, then the app locks. To unlock: enter both passwords (they're remembered), then press UNLOCK during a window."
             android:textSize="12sp"
             android:textColor="#AAAAAA"
             android:layout_marginBottom="8dp" />
@@ -182,14 +182,14 @@
             android:id="@+id/btn_check_time"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Check Local Time \u0026 Unlock"
+            android:text="UNLOCK"
             android:layout_marginBottom="4dp" />
 
         <Button
             android:id="@+id/btn_lock_now"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Lock Now"
+            android:text="LOCK"
             android:visibility="gone"
             android:layout_marginBottom="16dp" />
 

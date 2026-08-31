@@ -75,7 +75,8 @@ class MainActivity : AppCompatActivity() {
                         toast("Barcode accepted — obstacle 2 cleared.")
                         updateUnlockSection()
                     } else {
-                        toast("Barcode value did not match Password 2.")
+                        toast("Barcode value did not match Password 2. Both password entries forgotten.")
+                        updateUnlockSection()
                     }
                 } else {
                     toast("No barcode value detected.")
@@ -119,10 +120,7 @@ class MainActivity : AppCompatActivity() {
 
         windowsAdapter = ScheduleWindowsAdapter(
             UnlockManager.getScheduleWindows(this).toMutableList(),
-            onRemove = { index ->
-                UnlockManager.removeScheduleWindow(this, index)
-                windowsAdapter.updateList(UnlockManager.getScheduleWindows(this).toMutableList())
-            }
+            onRemove = null
         )
         binding.rvScheduleWindows.layoutManager = LinearLayoutManager(this)
         binding.rvScheduleWindows.adapter = windowsAdapter
@@ -241,47 +239,56 @@ class MainActivity : AppCompatActivity() {
         val hasPw1 = UnlockManager.hasPassword1(this)
         val hasPw2 = UnlockManager.hasPassword2(this)
         val bothSet = hasPw1 && hasPw2
+        val complete = UnlockManager.hasCompleteConfig(this)
         val unlocked = UnlockManager.isUnlocked(this)
+        val locked = !unlocked
         val obs1 = UnlockManager.isObstacle1Cleared()
         val obs2 = UnlockManager.isObstacle2Cleared()
 
-        // Password configuration: editable while unlocked, or whenever that
-        // password isn't set yet (otherwise a partially-configured install
-        // could deadlock with no way to complete the pair).
+        // ── LOCK / UNLOCK state banner ──
+        if (unlocked) {
+            binding.bannerUnlock.visibility = View.VISIBLE
+            binding.bannerUnlock.background =
+                ContextCompat.getDrawable(this, R.drawable.banner_unlock_bg)
+            binding.bannerUnlock.text = if (complete) {
+                "🔓 UNLOCKED — blocks are off"
+            } else {
+                "🔓 UNLOCKED — set both passwords and a window to lock"
+            }
+        } else {
+            binding.bannerUnlock.visibility = View.GONE
+        }
+
+        // ── Password configuration: editable while unlocked, or whenever that
+        //    password isn't set yet (so a partial config can always complete).
         binding.btnSetPassword1.visibility =
             if (unlocked || !hasPw1) View.VISIBLE else View.GONE
         binding.btnSetPassword2.visibility =
             if (unlocked || !hasPw2) View.VISIBLE else View.GONE
 
-        // Obstacle-clearing buttons only available when locked and both passwords are set.
-        val canClear = !unlocked && bothSet
+        // ── LOCKED: enter each password to clear its obstacle (remembered).
         binding.btnClearObstacle1.visibility =
-            if (canClear && !obs1) View.VISIBLE else View.GONE
+            if (locked && bothSet && !obs1) View.VISIBLE else View.GONE
         binding.btnScanObstacle2.visibility =
-            if (canClear && !obs2) View.VISIBLE else View.GONE
+            if (locked && bothSet && !obs2) View.VISIBLE else View.GONE
 
-        // Time check available when locked and both obstacles cleared.
+        // ── UNLOCK button: locked + both obstacles cleared → verify NTP window.
         binding.btnCheckTime.visibility =
-            if (!unlocked && bothSet && obs1 && obs2) View.VISIBLE else View.GONE
+            if (locked && bothSet && obs1 && obs2) View.VISIBLE else View.GONE
 
+        // ── LOCK button: while unlocked.
         binding.btnLockNow.visibility = if (unlocked) View.VISIBLE else View.GONE
 
-        if (unlocked) {
-            binding.bannerUnlock.visibility = View.VISIBLE
-            binding.bannerUnlock.background =
-                ContextCompat.getDrawable(this, R.drawable.banner_unlock_bg)
-            binding.bannerUnlock.text = "🔓 UNLOCKED — blocks are off"
-        } else {
-            binding.bannerUnlock.visibility = View.GONE
-        }
-
-        // Show unlock button only when locked and all 3 obstacles clearable.
+        // ── Import config: only while unlocked.
         binding.btnImportConfig.visibility = if (unlocked) View.VISIBLE else View.GONE
 
-        val lockedForAdd = !unlocked && bothSet
-        binding.btnAddWhitelistApp.visibility = if (lockedForAdd) View.GONE else View.VISIBLE
+        // ── Whitelist add: only while unlocked.
+        binding.btnAddWhitelistApp.visibility = if (unlocked) View.VISIBLE else View.GONE
 
-        // Remove callbacks: block/screen/required removal only while unlocked.
+        // ── Schedule window add: only while unlocked.
+        binding.btnAddWindow.visibility = if (unlocked) View.VISIBLE else View.GONE
+
+        // ── Removal callbacks: block/screen/required/window removal only while unlocked.
         if (unlocked) {
             adapter.setRemoveCallback { pkg ->
                 BlockedApps.remove(this, pkg)
@@ -296,10 +303,16 @@ class MainActivity : AppCompatActivity() {
                 BlockedScreens.remove(this, rule)
                 screensAdapter.updateList(BlockedScreens.getAll(this))
             }
+            windowsAdapter.setRemoveCallback { index ->
+                UnlockManager.removeScheduleWindow(this, index)
+                windowsAdapter.updateList(UnlockManager.getScheduleWindows(this).toMutableList())
+                updateUnlockSection()
+            }
         } else {
             adapter.setRemoveCallback(null)
             requiredAdapter.setRemoveCallback(null)
             screensAdapter.setRemoveCallback(null)
+            windowsAdapter.setRemoveCallback(null)
         }
     }
 
@@ -315,22 +328,33 @@ class MainActivity : AppCompatActivity() {
                     is UnlockManager.UnlockResult.Success -> {
                         toast("Unlocked!")
                         updateUnlockSection()
+                        updateServiceButtons()
                     }
-                    UnlockManager.UnlockResult.NtpUnavailable ->
-                        toast("Could not reach NTP server. Cannot unlock without verified time.")
-                    UnlockManager.UnlockResult.ObstaclesNotCleared ->
+                    UnlockManager.UnlockResult.NtpUnavailable -> {
+                        toast("Could not reach NTP server. Password entry forgotten — try both again.")
+                        updateUnlockSection()
+                    }
+                    UnlockManager.UnlockResult.ObstaclesNotCleared -> {
                         toast("Clear both password obstacles first.")
-                    is UnlockManager.UnlockResult.OutsideWindow ->
-                        toast("Outside unlock window. Now is ${result.currentTime.dayOfWeek.name.lowercase()}, " +
-                            "current windows: ${result.windowDesc}")
+                        updateUnlockSection()
+                    }
+                    is UnlockManager.UnlockResult.OutsideWindow -> {
+                        toast("Not in an unlock window (${result.windowDesc}). Password entry forgotten — try both again.")
+                        updateUnlockSection()
+                    }
                 }
             }
         }.start()
     }
 
     private fun lockNow() {
+        if (!UnlockManager.hasCompleteConfig(this)) {
+            toast("Cannot lock — set both passwords and at least one window first.")
+            return
+        }
         UnlockManager.lock(this)
         updateUnlockSection()
+        updateServiceButtons()
         toast("Locked")
     }
 
@@ -392,8 +416,10 @@ class MainActivity : AppCompatActivity() {
                         toast("Please type the password.")
                     System.currentTimeMillis() - firstKeyTime < UnlockManager.MIN_TYPING_MS ->
                         toast("Typed too quickly — please type it manually.")
-                    !UnlockManager.clearObstacle1(this, raw) ->
-                        toast("Incorrect password.")
+                    !UnlockManager.clearObstacle1(this, raw) -> {
+                        toast("Incorrect password. Both password entries forgotten.")
+                        updateUnlockSection()
+                    }
                     else -> {
                         toast("Obstacle 1 cleared.")
                         updateUnlockSection()
@@ -474,6 +500,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 UnlockManager.addScheduleWindow(this, day, start, end)
                 windowsAdapter.updateList(UnlockManager.getScheduleWindows(this).toMutableList())
+                updateUnlockSection()
             }
             .setNegativeButton("Cancel", null)
             .show()
@@ -496,7 +523,23 @@ class MainActivity : AppCompatActivity() {
             addView(et)
         }
 
-    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+    private fun toast(msg: String) {
+        val tv = android.widget.TextView(this).apply {
+            text = msg
+            setTextColor(Color.WHITE)
+            setPadding(56, 32, 56, 32)
+            textSize = 14f
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xE6000000.toInt())
+                cornerRadius = 28f
+            }
+        }
+        Toast(this).apply {
+            duration = Toast.LENGTH_LONG
+            view = tv
+            show()
+        }
+    }
 
     // ── battery optimization ─────────────────────────────────────────────────
 
