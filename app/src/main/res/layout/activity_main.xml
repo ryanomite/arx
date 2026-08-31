@@ -20,7 +20,7 @@
             android:textColor="@color/lime_primary"
             android:layout_marginBottom="12dp" />
 
-        <!-- ── Failure streak section ─────────────────────────── -->
+        <!-- ── Self-Control Streak ─────────────────────────────── -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -40,12 +40,27 @@
             android:textColor="#AAAAAA"
             android:layout_marginBottom="8dp" />
 
-        <Button
-            android:id="@+id/btn_log_failure"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Log Failure"
-            android:layout_marginBottom="8dp" />
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btn_log_failure"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="Log Failure"
+                android:layout_marginEnd="4dp" />
+
+            <Button
+                android:id="@+id/btn_log_success"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="Log Success"
+                android:layout_marginStart="4dp" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="wrap_content"
@@ -53,6 +68,7 @@
             android:text="Failure Webhook URL"
             android:textSize="12sp"
             android:textColor="#AAAAAA"
+            android:layout_marginTop="8dp"
             android:layout_marginBottom="4dp" />
 
         <EditText
@@ -60,6 +76,25 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="https://example.com/webhook"
+            android:inputType="textUri"
+            android:textColor="#000000"
+            android:textSize="14sp"
+            android:singleLine="true"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Success Webhook URL"
+            android:textSize="12sp"
+            android:textColor="#AAAAAA"
+            android:layout_marginBottom="4dp" />
+
+        <EditText
+            android:id="@+id/et_success_webhook_url"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="https://example.com/success"
             android:inputType="textUri"
             android:textColor="#000000"
             android:textSize="14sp"
@@ -81,11 +116,11 @@
             android:text="Blocking Service"
             android:layout_marginBottom="16dp" />
 
-        <!-- ── Password / Unlock section ───────────────────────── -->
+        <!-- ── Unlock section ─────────────────────────────────── -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Password Override"
+            android:text="Unlock"
             android:textSize="16sp"
             android:textStyle="bold"
             android:fontFamily="sans-serif"
@@ -95,12 +130,11 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Set a 20+ character password to start a 20-minute wait, then unlock all blocks for 10 minutes before auto-lock. Must be typed — paste is rejected."
+            android:text="Clearing all three obstacles grants access, but only during a configured time window each week."
             android:textSize="12sp"
             android:textColor="#AAAAAA"
             android:layout_marginBottom="8dp" />
 
-        <!-- Unlock countdown banner (visible only while unlocked) -->
         <TextView
             android:id="@+id/banner_unlock"
             android:layout_width="match_parent"
@@ -113,18 +147,38 @@
             android:layout_marginBottom="8dp" />
 
         <Button
-            android:id="@+id/btn_set_password"
+            android:id="@+id/btn_set_password1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Set Password"
+            android:text="Set Password 1"
             android:layout_marginBottom="4dp" />
 
         <Button
-            android:id="@+id/btn_unlock"
+            android:id="@+id/btn_set_password2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Start 20-minute Unlock Wait"
-            android:visibility="gone"
+            android:text="Set Password 2 (barcode)"
+            android:layout_marginBottom="4dp" />
+
+        <Button
+            android:id="@+id/btn_clear_obstacle1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Type Password 1"
+            android:layout_marginBottom="4dp" />
+
+        <Button
+            android:id="@+id/btn_scan_obstacle2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Scan Barcode (Password 2)"
+            android:layout_marginBottom="4dp" />
+
+        <Button
+            android:id="@+id/btn_check_time"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Check Local Time \u0026 Unlock"
             android:layout_marginBottom="4dp" />
 
         <Button
@@ -133,6 +187,34 @@
             android:layout_height="wrap_content"
             android:text="Lock Now"
             android:visibility="gone"
+            android:layout_marginBottom="16dp" />
+
+        <!-- ── Unlock Schedule ────────────────────────────────── -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Unlock Schedule (Central Time)"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif"
+            android:textColor="@color/white"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="4dp" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_schedule_windows"
+            android:layout_width="match_parent"
+            android:layout_height="200dp"
+            android:nestedScrollingEnabled="false"
+            android:overScrollMode="always"
+            android:scrollbars="vertical" />
+
+        <Button
+            android:id="@+id/btn_add_window"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="+ Add Time Window"
+            android:layout_marginTop="8dp"
             android:layout_marginBottom="16dp" />
 
         <!-- ── Config import/export ────────────────────────────── -->
@@ -175,7 +257,9 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rv_blocked_apps"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="200dp"
+            android:overScrollMode="always"
+            android:scrollbars="vertical"
             android:nestedScrollingEnabled="false" />
 
         <Button
@@ -207,7 +291,9 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rv_whitelisted_apps"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="200dp"
+            android:overScrollMode="always"
+            android:scrollbars="vertical"
             android:nestedScrollingEnabled="false" />
 
         <Button
@@ -231,7 +317,9 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rv_required_apps"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="200dp"
+            android:overScrollMode="always"
+            android:scrollbars="vertical"
             android:nestedScrollingEnabled="false" />
 
         <Button
@@ -255,7 +343,9 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rv_blocked_screens"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="200dp"
+            android:overScrollMode="always"
+            android:scrollbars="vertical"
             android:nestedScrollingEnabled="false" />
 
         <Button

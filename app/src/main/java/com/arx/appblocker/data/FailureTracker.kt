@@ -10,6 +10,7 @@ object FailureTracker {
     private const val PREFS_NAME = "arx_failure"
     private const val KEY_LAST_FAILURE_MS = "last_failure_ms"
     private const val KEY_WEBHOOK_URL = "webhook_url"
+    private const val KEY_SUCCESS_WEBHOOK_URL = "success_webhook_url"
 
     fun getLastFailureTime(context: Context): Long =
         prefs(context).getLong(KEY_LAST_FAILURE_MS, 0L)
@@ -21,10 +22,21 @@ object FailureTracker {
         prefs(context).edit { putString(KEY_WEBHOOK_URL, url) }
     }
 
+    fun getSuccessWebhookUrl(context: Context): String =
+        prefs(context).getString(KEY_SUCCESS_WEBHOOK_URL, "") ?: ""
+
+    fun setSuccessWebhookUrl(context: Context, url: String) {
+        prefs(context).edit { putString(KEY_SUCCESS_WEBHOOK_URL, url) }
+    }
+
     fun logFailure(context: Context) {
         val now = System.currentTimeMillis()
         prefs(context).edit { putLong(KEY_LAST_FAILURE_MS, now) }
-        fireWebhook(context)
+        fireWebhook(getWebhookUrl(context))
+    }
+
+    fun logSuccess(context: Context) {
+        fireWebhook(getSuccessWebhookUrl(context))
     }
 
     fun getTimeSinceLastFailure(context: Context): String {
@@ -43,8 +55,7 @@ object FailureTracker {
         }
     }
 
-    private fun fireWebhook(context: Context) {
-        val url = getWebhookUrl(context)
+    private fun fireWebhook(url: String) {
         if (url.isBlank()) return
         Thread {
             try {

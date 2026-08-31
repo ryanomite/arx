@@ -4,6 +4,7 @@
     <!-- Needed to observe foreground app via AccessibilityService -->
     <!-- Needed to query installed packages for the picker -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Needed to draw the blocking overlay above other apps -->
@@ -45,6 +46,13 @@
             android:excludeFromRecents="true"
             android:showOnLockScreen="false"
             android:theme="@style/Theme.Blocker" />
+
+        <!-- ── Barcode scanner activity ──────────────────────────── -->
+        <activity
+            android:name=".ui.BarcodeScanActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.AppBlocker" />
 
         <!-- ── Required app monitor service ─────────────────────── -->
         <service

@@ -21,6 +21,7 @@ import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -32,11 +33,13 @@ import com.arx.appblocker.data.BlockedApps
 import com.arx.appblocker.data.BlockedScreens
 import com.arx.appblocker.data.FailureTracker
 import com.arx.appblocker.data.RequiredApps
+import com.arx.appblocker.data.UnlockManager
 import com.arx.appblocker.data.WhitelistedApps
 import com.arx.appblocker.databinding.ActivityMainBinding
 import com.arx.appblocker.service.RequiredAppMonitorService
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.DayOfWeek
 
 class MainActivity : AppCompatActivity() {
 
@@ -45,6 +48,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var requiredAdapter: BlockedAppsAdapter
     private lateinit var whitelistAdapter: BlockedAppsAdapter
     private lateinit var screensAdapter: BlockedScreensAdapter
+    private lateinit var windowsAdapter: ScheduleWindowsAdapter
     private var serviceWarningShown = false
 
     private val deviceAdminComponent by lazy {
@@ -54,16 +58,35 @@ class MainActivity : AppCompatActivity() {
         getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
     }
 
-    // Countdown ticker — updates unlock banner every second
-    private val handler = Handler(Looper.getMainLooper())
-    private val countdownTick = object : Runnable {
-        override fun run() {
-            updateUnlockSection()
-            if (AuthManager.isUnlocked(this@MainActivity) || AuthManager.isUnlockPending(this@MainActivity)) {
-                handler.postDelayed(this, 1_000)
+    private val barcodeLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                val scanned = result.data?.getStringExtra(BarcodeScanActivity.EXTRA_SCANNED) ?: ""
+                if (scanned.isNotBlank()) {
+                    if (bannerPendingSetPassword2) {
+                        bannerPendingSetPassword2 = false
+                        if (scanned.length >= UnlockManager.MIN_PASSWORD_LENGTH) {
+                            UnlockManager.setPassword2(this, scanned)
+                            toast("Password 2 (barcode) saved.")
+                        } else {
+                            toast("Barcode value too short — must be ${UnlockManager.MIN_PASSWORD_LENGTH}+ chars.")
+                        }
+                    } else if (UnlockManager.clearObstacle2(this, scanned)) {
+                        toast("Barcode accepted — obstacle 2 cleared.")
+                        updateUnlockSection()
+                    } else {
+                        toast("Barcode value did not match Password 2.")
+                    }
+                } else {
+                    toast("No barcode value detected.")
+                }
+            } else {
+                bannerPendingSetPassword2 = false
+                toast("Scan cancelled.")
             }
         }
-    }
+
+    private var bannerPendingSetPassword2: Boolean = false
 
     // ── lifecycle ──────────────────────────────────────────────────────────────
 
@@ -94,14 +117,28 @@ class MainActivity : AppCompatActivity() {
         binding.rvBlockedScreens.layoutManager = LinearLayoutManager(this)
         binding.rvBlockedScreens.adapter = screensAdapter
 
+        windowsAdapter = ScheduleWindowsAdapter(
+            UnlockManager.getScheduleWindows(this).toMutableList(),
+            onRemove = { index ->
+                UnlockManager.removeScheduleWindow(this, index)
+                windowsAdapter.updateList(UnlockManager.getScheduleWindows(this).toMutableList())
+            }
+        )
+        binding.rvScheduleWindows.layoutManager = LinearLayoutManager(this)
+        binding.rvScheduleWindows.adapter = windowsAdapter
+
         binding.btnAddApp.setOnClickListener { showBlockAppPicker() }
         binding.btnAddRequiredApp.setOnClickListener { showRequiredAppPicker() }
         binding.btnAddWhitelistApp.setOnClickListener { showWhitelistAppPicker() }
         binding.btnAddScreen.setOnClickListener { showScreenPicker() }
+        binding.btnAddWindow.setOnClickListener { showAddWindowDialog() }
         binding.btnEnableAdmin.setOnClickListener { toggleDeviceAdmin() }
         binding.btnEnableAccessibility.setOnClickListener { toggleAccessibility() }
-        binding.btnSetPassword.setOnClickListener { showSetPasswordDialog() }
-        binding.btnUnlock.setOnClickListener { showUnlockDialog() }
+        binding.btnSetPassword1.setOnClickListener { showSetPassword1Dialog() }
+        binding.btnSetPassword2.setOnClickListener { showSetPassword2Dialog() }
+        binding.btnClearObstacle1.setOnClickListener { showClearObstacle1Dialog() }
+        binding.btnScanObstacle2.setOnClickListener { launchBarcodeScanner() }
+        binding.btnCheckTime.setOnClickListener { checkTimeAndUnlock() }
         binding.btnLockNow.setOnClickListener { lockNow() }
         binding.btnExportConfig.setOnClickListener { exportConfig() }
         binding.btnImportConfig.setOnClickListener { importConfig() }
@@ -114,11 +151,24 @@ class MainActivity : AppCompatActivity() {
         binding.btnLogFailure.backgroundTintList =
             ColorStateList.valueOf(ContextCompat.getColor(this, R.color.orange))
 
+        binding.btnLogSuccess.setOnClickListener {
+            FailureTracker.logSuccess(this)
+            toast("Success logged")
+        }
+        binding.btnLogSuccess.backgroundTintList =
+            ColorStateList.valueOf(ContextCompat.getColor(this, R.color.lime_primary))
+
         binding.etWebhookUrl.setText(FailureTracker.getWebhookUrl(this))
         binding.etWebhookUrl.setOnFocusChangeListener { _, hasFocus ->
             if (!hasFocus) {
-                val url = binding.etWebhookUrl.text.toString().trim()
-                FailureTracker.setWebhookUrl(this, url)
+                FailureTracker.setWebhookUrl(this, binding.etWebhookUrl.text.toString().trim())
+            }
+        }
+
+        binding.etSuccessWebhookUrl.setText(FailureTracker.getSuccessWebhookUrl(this))
+        binding.etSuccessWebhookUrl.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus) {
+                FailureTracker.setSuccessWebhookUrl(this, binding.etSuccessWebhookUrl.text.toString().trim())
             }
         }
     }
@@ -130,19 +180,18 @@ class MainActivity : AppCompatActivity() {
         requiredAdapter.updateList(RequiredApps.getAll(this).toMutableList())
         whitelistAdapter.updateList(WhitelistedApps.getAll(this).toMutableList())
         screensAdapter.updateList(BlockedScreens.getAll(this))
+        windowsAdapter.updateList(UnlockManager.getScheduleWindows(this).toMutableList())
         ensureRequiredAppMonitorRunning()
         updateFailureSection()
         updateUnlockSection()
-        if (AuthManager.isUnlocked(this) || AuthManager.isUnlockPending(this)) {
-            handler.postDelayed(countdownTick, 1_000)
-        }
         requestBatteryOptimizationExemption()
         warnIfAccessibilityDisabled()
     }
 
     override fun onPause() {
         super.onPause()
-        handler.removeCallbacks(countdownTick)
+        binding.etWebhookUrl.clearFocus()
+        binding.etSuccessWebhookUrl.clearFocus()
     }
 
     // ── service buttons ────────────────────────────────────────────────────────
@@ -156,7 +205,6 @@ class MainActivity : AppCompatActivity() {
         val orangeTint = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.orange))
         val grayTint = ColorStateList.valueOf(Color.GRAY)
 
-        // Device Admin button: locked → can't disable (can still enable)
         if (adminActive && locked) {
             binding.btnEnableAdmin.text = "Device Admin (Locked)"
             binding.btnEnableAdmin.backgroundTintList = grayTint
@@ -167,14 +215,15 @@ class MainActivity : AppCompatActivity() {
             binding.btnEnableAdmin.isEnabled = true
         }
 
-        // Accessibility button: locked → can't disable (can still enable)
         if (accessibilityActive && locked) {
             binding.btnEnableAccessibility.text = "Blocking Service (Locked)"
             binding.btnEnableAccessibility.backgroundTintList = grayTint
             binding.btnEnableAccessibility.isEnabled = false
         } else {
-            binding.btnEnableAccessibility.text = if (accessibilityActive) "Disable Blocking Service" else "Enable Blocking Service"
-            binding.btnEnableAccessibility.backgroundTintList = if (accessibilityActive) greenTint else orangeTint
+            binding.btnEnableAccessibility.text =
+                if (accessibilityActive) "Disable Blocking Service" else "Enable Blocking Service"
+            binding.btnEnableAccessibility.backgroundTintList =
+                if (accessibilityActive) greenTint else orangeTint
             binding.btnEnableAccessibility.isEnabled = true
         }
     }
@@ -182,32 +231,54 @@ class MainActivity : AppCompatActivity() {
     // ── failure section ──────────────────────────────────────────────────────
 
     private fun updateFailureSection() {
-        binding.tvFailureStreak.text = "Time since last failure: ${FailureTracker.getTimeSinceLastFailure(this)}"
+        binding.tvFailureStreak.text =
+            "Time since last failure: ${FailureTracker.getTimeSinceLastFailure(this)}"
     }
 
     // ── unlock section ─────────────────────────────────────────────────────────
 
     private fun updateUnlockSection() {
-        val hasPassword = AuthManager.hasPassword(this)
-        val unlocked = AuthManager.isUnlocked(this)
-        val unlockPending = AuthManager.isUnlockPending(this)
+        val hasPw1 = UnlockManager.hasPassword1(this)
+        val hasPw2 = UnlockManager.hasPassword2(this)
+        val bothSet = hasPw1 && hasPw2
+        val unlocked = UnlockManager.isUnlocked(this)
+        val obs1 = UnlockManager.isObstacle1Cleared()
+        val obs2 = UnlockManager.isObstacle2Cleared()
 
-        binding.btnSetPassword.text = if (hasPassword) "Change Password" else "Set Password"
-        // "Change Password" is only shown while unlocked (guards against casual change)
-        binding.btnSetPassword.visibility = if (!hasPassword || unlocked) View.VISIBLE else View.GONE
-        binding.btnUnlock.visibility = if (hasPassword && !unlocked && !unlockPending) View.VISIBLE else View.GONE
-        binding.btnLockNow.visibility = if (unlocked || unlockPending) View.VISIBLE else View.GONE
+        // Password configuration is only editable while unlocked.
+        binding.btnSetPassword1.visibility = if (unlocked) View.VISIBLE else View.GONE
+        binding.btnSetPassword2.visibility = if (unlocked) View.VISIBLE else View.GONE
 
-        // Whitelist can only be added to while unlocked (removal is always allowed)
-        val locked = hasPassword && !unlocked
-        binding.btnAddWhitelistApp.visibility = if (locked) View.GONE else View.VISIBLE
+        // Obstacle-clearing buttons only available when locked and both passwords are set.
+        val canClear = !unlocked && bothSet
+        binding.btnClearObstacle1.visibility =
+            if (canClear && !obs1) View.VISIBLE else View.GONE
+        binding.btnScanObstacle2.visibility =
+            if (canClear && !obs2) View.VISIBLE else View.GONE
+
+        // Time check available when locked and both obstacles cleared.
+        binding.btnCheckTime.visibility =
+            if (!unlocked && bothSet && obs1 && obs2) View.VISIBLE else View.GONE
+
+        binding.btnLockNow.visibility = if (unlocked) View.VISIBLE else View.GONE
 
         if (unlocked) {
-            val sec = (AuthManager.remainingUnlockMs(this) / 1_000).toInt()
             binding.bannerUnlock.visibility = View.VISIBLE
-            binding.bannerUnlock.text =
-                "🔓 UNLOCKED — auto-lock in %d:%02d".format(sec / 60, sec % 60)
-            binding.btnImportConfig.visibility = View.VISIBLE
+            binding.bannerUnlock.background =
+                ContextCompat.getDrawable(this, R.drawable.banner_unlock_bg)
+            binding.bannerUnlock.text = "🔓 UNLOCKED — blocks are off"
+        } else {
+            binding.bannerUnlock.visibility = View.GONE
+        }
+
+        // Show unlock button only when locked and all 3 obstacles clearable.
+        binding.btnImportConfig.visibility = if (unlocked) View.VISIBLE else View.GONE
+
+        val lockedForAdd = !unlocked && bothSet
+        binding.btnAddWhitelistApp.visibility = if (lockedForAdd) View.GONE else View.VISIBLE
+
+        // Remove callbacks: block/screen/required removal only while unlocked.
+        if (unlocked) {
             adapter.setRemoveCallback { pkg ->
                 BlockedApps.remove(this, pkg)
                 adapter.updateList(BlockedApps.getAll(this).toMutableList())
@@ -221,63 +292,67 @@ class MainActivity : AppCompatActivity() {
                 BlockedScreens.remove(this, rule)
                 screensAdapter.updateList(BlockedScreens.getAll(this))
             }
-        } else if (unlockPending) {
-            val sec = (AuthManager.remainingWaitMs(this) / 1_000).toInt()
-            binding.bannerUnlock.visibility = View.VISIBLE
-            binding.bannerUnlock.text =
-                "⏳ WAITING — unlock in %d:%02d".format(sec / 60, sec % 60)
-            binding.btnImportConfig.visibility = View.GONE
-            adapter.setRemoveCallback(null)
-            requiredAdapter.setRemoveCallback(null)
-            screensAdapter.setRemoveCallback(null)
-            adapter.updateList(BlockedApps.getAll(this).toMutableList())
-            requiredAdapter.updateList(RequiredApps.getAll(this).toMutableList())
-            whitelistAdapter.updateList(WhitelistedApps.getAll(this).toMutableList())
-            screensAdapter.updateList(BlockedScreens.getAll(this))
         } else {
-            binding.bannerUnlock.visibility = View.GONE
-            binding.btnImportConfig.visibility = if (hasPassword) View.GONE else View.VISIBLE
             adapter.setRemoveCallback(null)
             requiredAdapter.setRemoveCallback(null)
             screensAdapter.setRemoveCallback(null)
-            // refresh in case status just changed
-            adapter.updateList(BlockedApps.getAll(this).toMutableList())
-            requiredAdapter.updateList(RequiredApps.getAll(this).toMutableList())
-            whitelistAdapter.updateList(WhitelistedApps.getAll(this).toMutableList())
-            screensAdapter.updateList(BlockedScreens.getAll(this))
         }
     }
 
+    private fun checkTimeAndUnlock() {
+        binding.btnCheckTime.isEnabled = false
+        toast("Contacting NTP server...")
+
+        Thread {
+            val result = UnlockManager.attemptUnlock(this)
+            runOnUiThread {
+                binding.btnCheckTime.isEnabled = true
+                when (result) {
+                    is UnlockManager.UnlockResult.Success -> {
+                        toast("Unlocked!")
+                        updateUnlockSection()
+                    }
+                    UnlockManager.UnlockResult.NtpUnavailable ->
+                        toast("Could not reach NTP server. Cannot unlock without verified time.")
+                    UnlockManager.UnlockResult.ObstaclesNotCleared ->
+                        toast("Clear both password obstacles first.")
+                    is UnlockManager.UnlockResult.OutsideWindow ->
+                        toast("Outside unlock window. Now is ${result.currentTime.dayOfWeek.name.lowercase()}, " +
+                            "current windows: ${result.windowDesc}")
+                }
+            }
+        }.start()
+    }
+
     private fun lockNow() {
-        AuthManager.lock(this)
+        UnlockManager.lock(this)
         updateUnlockSection()
-        Toast.makeText(this, "Locked", Toast.LENGTH_SHORT).show()
+        toast("Locked")
     }
 
     // ── password dialogs ───────────────────────────────────────────────────────
 
-    private fun showSetPasswordDialog() {
-        val et = buildPasswordEditText()
+    private fun showSetPassword1Dialog() {
+        val et = buildPasswordEditText("Password 1 (20+ chars)")
         var firstKeyTime = 0L
         attachPasteBlocker(et, onFirstKey = { firstKeyTime = System.currentTimeMillis() })
 
         AlertDialog.Builder(this)
-            .setTitle(if (AuthManager.hasPassword(this)) "Change Password" else "Set Password")
+            .setTitle("Set Password 1")
             .setMessage("Minimum 20 characters. Type it — do not paste.")
             .setView(wrapEditText(et))
             .setPositiveButton("Save") { _, _ ->
                 val raw = et.text.toString()
                 when {
-                    raw.length < 20 ->
+                    raw.length < UnlockManager.MIN_PASSWORD_LENGTH ->
                         toast("Password must be at least 20 characters.")
                     firstKeyTime == 0L ->
                         toast("No keystrokes detected — please type the password.")
-                    System.currentTimeMillis() - firstKeyTime < AuthManager.MIN_TYPING_MS ->
+                    System.currentTimeMillis() - firstKeyTime < UnlockManager.MIN_TYPING_MS ->
                         toast("Typed too quickly — please type more slowly.")
                     else -> {
-                        AuthManager.setPassword(this, raw)
-                        toast("Password saved.")
-                        updateUnlockSection()
+                        UnlockManager.setPassword1(this, raw)
+                        toast("Password 1 saved.")
                     }
                 }
             }
@@ -285,29 +360,39 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun showUnlockDialog() {
-        val et = buildPasswordEditText()
+    /** Scans a barcode whose raw value becomes Password 2. Runs while unlocked. */
+    private fun showSetPassword2Dialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Set Password 2 (barcode)")
+            .setMessage("Password 2 is the raw value of a barcode (QR or Code39/128). Scanning the barcode during unlock must produce this same value. After an unlock window is granted, scan the barcode here to save it.")
+            .setPositiveButton("Scan Barcode") { _, _ ->
+                launchBarcodeScanner(setPassword2 = true)
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun showClearObstacle1Dialog() {
+        val et = buildPasswordEditText("Password 1")
         var firstKeyTime = 0L
         attachPasteBlocker(et, onFirstKey = { firstKeyTime = System.currentTimeMillis() })
 
         AlertDialog.Builder(this)
-            .setTitle("Start 20-minute unlock wait")
-            .setMessage("Type your password to start a 20-minute wait. After that, blocking turns off for 10 minutes, then auto-locks.")
+            .setTitle("Type Password 1")
+            .setMessage("Type your first password to clear obstacle 1.")
             .setView(wrapEditText(et))
-            .setPositiveButton("Start Wait") { _, _ ->
+            .setPositiveButton("Clear") { _, _ ->
                 val raw = et.text.toString()
                 when {
                     firstKeyTime == 0L ->
-                        toast("No keystrokes detected — please type the password.")
-                    System.currentTimeMillis() - firstKeyTime < AuthManager.MIN_TYPING_MS ->
+                        toast("Please type the password.")
+                    System.currentTimeMillis() - firstKeyTime < UnlockManager.MIN_TYPING_MS ->
                         toast("Typed too quickly — please type it manually.")
-                    !AuthManager.checkPassword(this, raw) ->
+                    !UnlockManager.clearObstacle1(this, raw) ->
                         toast("Incorrect password.")
                     else -> {
-                        AuthManager.beginUnlockWait(this@MainActivity)
+                        toast("Obstacle 1 cleared.")
                         updateUnlockSection()
-                        handler.postDelayed(countdownTick, 1_000)
-                        toast("20-minute wait started. Unlock will auto-lock 10 minutes after activation.")
                     }
                 }
             }
@@ -315,13 +400,13 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun launchBarcodeScanner(setPassword2: Boolean = false) {
+        bannerPendingSetPassword2 = setPassword2
+        barcodeLauncher.launch(Intent(this, BarcodeScanActivity::class.java))
+    }
+
     // ── paste-blocking watcher ─────────────────────────────────────────────────
 
-    /**
-     * Attaches a TextWatcher that clears the field if more than 1 character is
-     * inserted in a single event (paste, autocomplete, swipe-keyboard word, etc.)
-     * and notifies [onFirstKey] on the very first individual keystroke.
-     */
     private fun attachPasteBlocker(et: EditText, onFirstKey: () -> Unit) {
         var seenFirstChar = false
         et.addTextChangedListener(object : TextWatcher {
@@ -329,7 +414,6 @@ class MainActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) = Unit
 
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                // count = chars just inserted; > 1 means paste / batch input
                 if (count > 1) {
                     et.post {
                         et.setText("")
@@ -345,12 +429,58 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    // ── schedule window dialog ────────────────────────────────────────────────
+
+    private fun showAddWindowDialog() {
+        val days = listOf(
+            DayOfWeek.SUNDAY, DayOfWeek.MONDAY, DayOfWeek.TUESDAY,
+            DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY, DayOfWeek.SATURDAY
+        )
+        val dayNames = days.map { it.name.lowercase().replaceFirstChar { c -> c.uppercase() } }.toTypedArray()
+        val hours = (0..23).map { h ->
+            when (h) {
+                0 -> "12am"
+                12 -> "12pm"
+                in 1..11 -> "${h}am"
+                else -> "${h - 12}pm"
+            }
+        }.toTypedArray()
+
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 24, 48, 0)
+        }
+        val spinnerDay = ArrayAdapterSpinner(this, dayNames)
+        val spinnerStart = ArrayAdapterSpinner(this, hours)
+        val spinnerEnd = ArrayAdapterSpinner(this, hours)
+        layout.addView(spinnerDay)
+        layout.addView(spinnerStart)
+        layout.addView(spinnerEnd)
+
+        AlertDialog.Builder(this)
+            .setTitle("Add unlock window (Central Time)")
+            .setView(layout)
+            .setPositiveButton("Add") { _, _ ->
+                val day = days[spinnerDay.spinner.selectedItemPosition]
+                val start = spinnerStart.spinner.selectedItemPosition
+                val end = spinnerEnd.spinner.selectedItemPosition
+                if (start >= end) {
+                    toast("End hour must be after start hour.")
+                    return@setPositiveButton
+                }
+                UnlockManager.addScheduleWindow(this, day, start, end)
+                windowsAdapter.updateList(UnlockManager.getScheduleWindows(this).toMutableList())
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
     // ── helpers ────────────────────────────────────────────────────────────────
 
-    private fun buildPasswordEditText(): EditText =
+    private fun buildPasswordEditText(hint: String): EditText =
         EditText(this).apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            hint = "Password (20+ characters)"
+            this.hint = hint
             setTextColor(Color.BLACK)
             setHintTextColor(Color.DKGRAY)
         }
@@ -475,8 +605,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun buildJsonConfig(): String {
         val root = JSONObject()
-        root.put("version", 1)
-        root.put("password_hash", AuthManager.getStoredHash(this) ?: "")
+        root.put("version", 2)
+        root.put("password1_hash", UnlockManager.getStoredHash1(this) ?: "")
+        root.put("password2_hash", UnlockManager.getStoredHash2(this) ?: "")
         root.put("blocked_apps", JSONArray(BlockedApps.getAll(this).toList()))
         root.put("whitelisted_apps", JSONArray(WhitelistedApps.getAll(this).toList()))
         val screens = JSONArray()
@@ -488,13 +619,25 @@ class MainActivity : AppCompatActivity() {
         }
         root.put("blocked_screens", screens)
         root.put("required_apps", JSONArray(RequiredApps.getAll(this).toList()))
+
+        val windows = JSONArray()
+        UnlockManager.getScheduleWindows(this).forEach { w ->
+            windows.put(JSONObject().apply {
+                put("day", w.day.value)
+                put("startHour", w.startHour)
+                put("endHour", w.endHour)
+            })
+        }
+        root.put("schedule_windows", windows)
+
         root.put("last_failure_ms", FailureTracker.getLastFailureTime(this))
         root.put("webhook_url", FailureTracker.getWebhookUrl(this))
+        root.put("success_webhook_url", FailureTracker.getSuccessWebhookUrl(this))
         return root.toString(2)
     }
 
     private fun importConfig() {
-        if (!AuthManager.isUnlocked(this) && AuthManager.hasPassword(this)) {
+        if (!UnlockManager.isUnlocked(this)) {
             Toast.makeText(this, "Cannot import while locked. Unlock first.", Toast.LENGTH_LONG).show()
             return
         }
@@ -509,14 +652,27 @@ class MainActivity : AppCompatActivity() {
         }
         try {
             val root = JSONObject(text)
-            if (root.optInt("version", 0) != 1) {
+            val version = root.optInt("version", 1)
+            if (version != 1 && version != 2) {
                 Toast.makeText(this, "Unsupported config version", Toast.LENGTH_SHORT).show()
                 return
             }
-            if (root.has("password_hash")) {
+
+            // Handle legacy single-password config.
+            if (version == 1 && root.has("password_hash")) {
                 val hash = root.getString("password_hash")
-                if (hash.isNotBlank()) AuthManager.setStoredHash(this, hash)
-                else AuthManager.clearPassword(this)
+                if (hash.isNotBlank()) UnlockManager.setStoredHash1(this, hash)
+                else UnlockManager.clearPassword1(this)
+            }
+            if (root.has("password1_hash")) {
+                val hash = root.getString("password1_hash")
+                if (hash.isNotBlank()) UnlockManager.setStoredHash1(this, hash)
+                else UnlockManager.clearPassword1(this)
+            }
+            if (root.has("password2_hash")) {
+                val hash = root.getString("password2_hash")
+                if (hash.isNotBlank()) UnlockManager.setStoredHash2(this, hash)
+                else UnlockManager.clearPassword2(this)
             }
             if (root.has("blocked_apps")) {
                 val arr = root.getJSONArray("blocked_apps")
@@ -541,6 +697,18 @@ class MainActivity : AppCompatActivity() {
                 val pkgs = (0 until arr.length()).map { arr.getString(it) }.toSet()
                 RequiredApps.replaceAll(this, pkgs)
             }
+            if (root.has("schedule_windows")) {
+                val arr = root.getJSONArray("schedule_windows")
+                (0 until arr.length()).forEach { i ->
+                    val o = arr.getJSONObject(i)
+                    UnlockManager.addScheduleWindow(
+                        this,
+                        DayOfWeek.of(o.getInt("day")),
+                        o.getInt("startHour"),
+                        o.getInt("endHour")
+                    )
+                }
+            }
             if (root.has("last_failure_ms")) {
                 val prefs = getSharedPreferences("arx_failure", MODE_PRIVATE)
                 prefs.edit().putLong("last_failure_ms", root.getLong("last_failure_ms")).apply()
@@ -549,11 +717,16 @@ class MainActivity : AppCompatActivity() {
                 FailureTracker.setWebhookUrl(this, root.getString("webhook_url"))
                 binding.etWebhookUrl.setText(FailureTracker.getWebhookUrl(this))
             }
+            if (root.has("success_webhook_url")) {
+                FailureTracker.setSuccessWebhookUrl(this, root.getString("success_webhook_url"))
+                binding.etSuccessWebhookUrl.setText(FailureTracker.getSuccessWebhookUrl(this))
+            }
             Toast.makeText(this, "Configuration imported from clipboard", Toast.LENGTH_LONG).show()
             adapter.updateList(BlockedApps.getAll(this).toMutableList())
             requiredAdapter.updateList(RequiredApps.getAll(this).toMutableList())
             whitelistAdapter.updateList(WhitelistedApps.getAll(this).toMutableList())
             screensAdapter.updateList(BlockedScreens.getAll(this))
+            windowsAdapter.updateList(UnlockManager.getScheduleWindows(this).toMutableList())
             updateFailureSection()
             updateUnlockSection()
         } catch (e: Exception) {
@@ -674,7 +847,9 @@ class MainActivity : AppCompatActivity() {
     // ── admin / accessibility ──────────────────────────────────────────────────
 
     private fun toggleDeviceAdmin() {
-        if (AuthManager.hasPassword(this) && !AuthManager.isUnlocked(this) && dpm.isAdminActive(deviceAdminComponent)) {
+        if (AuthManager.hasPassword(this) && !AuthManager.isUnlocked(this) &&
+            dpm.isAdminActive(deviceAdminComponent)
+        ) {
             Toast.makeText(this, "Cannot disable Device Admin while locked", Toast.LENGTH_SHORT).show()
             return
         }
@@ -705,5 +880,21 @@ class MainActivity : AppCompatActivity() {
             Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
         ) ?: return false
         return enabled.split(":").any { it.equals(expected, ignoreCase = true) }
+    }
+
+    // ── spinner helper ────────────────────────────────────────────────────────
+
+    private inner class ArrayAdapterSpinner(context: android.content.Context, items: Array<String>) :
+        android.widget.Spinner(context) {
+        val spinner = this
+        init {
+            adapter = android.widget.ArrayAdapter(
+                context,
+                android.R.layout.simple_spinner_item,
+                items
+            ).apply {
+                setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            }
+        }
     }
 }
