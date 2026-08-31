@@ -77,7 +77,9 @@
             android:layout_height="wrap_content"
             android:hint="https://example.com/webhook"
             android:inputType="textUri"
-            android:textColor="#000000"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#888888"
+            android:background="@android:drawable/edit_text"
             android:textSize="14sp"
             android:singleLine="true"
             android:layout_marginBottom="4dp" />
@@ -96,7 +98,9 @@
             android:layout_height="wrap_content"
             android:hint="https://example.com/success"
             android:inputType="textUri"
-            android:textColor="#000000"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#888888"
+            android:background="@android:drawable/edit_text"
             android:textSize="14sp"
             android:singleLine="true"
             android:layout_marginBottom="16dp" />
@@ -205,7 +209,7 @@
             android:id="@+id/rv_schedule_windows"
             android:layout_width="match_parent"
             android:layout_height="200dp"
-            android:nestedScrollingEnabled="false"
+            android:nestedScrollingEnabled="true"
             android:overScrollMode="always"
             android:scrollbars="vertical" />
 
@@ -260,7 +264,7 @@
             android:layout_height="200dp"
             android:overScrollMode="always"
             android:scrollbars="vertical"
-            android:nestedScrollingEnabled="false" />
+            android:nestedScrollingEnabled="true" />
 
         <Button
             android:id="@+id/btn_add_app"
@@ -294,7 +298,7 @@
             android:layout_height="200dp"
             android:overScrollMode="always"
             android:scrollbars="vertical"
-            android:nestedScrollingEnabled="false" />
+            android:nestedScrollingEnabled="true" />
 
         <Button
             android:id="@+id/btn_add_whitelist_app"
@@ -320,7 +324,7 @@
             android:layout_height="200dp"
             android:overScrollMode="always"
             android:scrollbars="vertical"
-            android:nestedScrollingEnabled="false" />
+            android:nestedScrollingEnabled="true" />
 
         <Button
             android:id="@+id/btn_add_required_app"
@@ -346,7 +350,7 @@
             android:layout_height="200dp"
             android:overScrollMode="always"
             android:scrollbars="vertical"
-            android:nestedScrollingEnabled="false" />
+            android:nestedScrollingEnabled="true" />
 
         <Button
             android:id="@+id/btn_add_screen"

@@ -6,6 +6,8 @@
         <item name="android:statusBarColor">@color/lime_dark</item>
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:textColorPrimary">@color/white</item>
+        <item name="android:windowBackground">@color/main_bg</item>
+        <item name="android:textColorPrimaryInverse">@color/lime_accent</item>
         <item name="alertDialogTheme">@style/ThemeOverlay.AppBlocker.AlertDialog</item>
         <item name="android:alertDialogTheme">@style/ThemeOverlay.AppBlocker.AlertDialog</item>
     </style>

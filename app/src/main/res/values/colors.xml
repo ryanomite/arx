@@ -5,6 +5,8 @@
     <color name="lime_accent">#CCFF00</color>
     <!-- Blocking screen: deep red-black to contrast the green app chrome -->
     <color name="blocker_bg">#1B1B1B</color>
+    <!-- Main app screen background (dark so white/lime text is legible) -->
+    <color name="main_bg">#121212</color>
     <color name="orange">#FF9800</color>
     <color name="white">#FFFFFF</color>
 </resources>

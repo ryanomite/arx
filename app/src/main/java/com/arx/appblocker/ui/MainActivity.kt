@@ -245,9 +245,13 @@ class MainActivity : AppCompatActivity() {
         val obs1 = UnlockManager.isObstacle1Cleared()
         val obs2 = UnlockManager.isObstacle2Cleared()
 
-        // Password configuration is only editable while unlocked.
-        binding.btnSetPassword1.visibility = if (unlocked) View.VISIBLE else View.GONE
-        binding.btnSetPassword2.visibility = if (unlocked) View.VISIBLE else View.GONE
+        // Password configuration: editable while unlocked, or whenever that
+        // password isn't set yet (otherwise a partially-configured install
+        // could deadlock with no way to complete the pair).
+        binding.btnSetPassword1.visibility =
+            if (unlocked || !hasPw1) View.VISIBLE else View.GONE
+        binding.btnSetPassword2.visibility =
+            if (unlocked || !hasPw2) View.VISIBLE else View.GONE
 
         // Obstacle-clearing buttons only available when locked and both passwords are set.
         val canClear = !unlocked && bothSet
@@ -890,10 +894,10 @@ class MainActivity : AppCompatActivity() {
         init {
             adapter = android.widget.ArrayAdapter(
                 context,
-                android.R.layout.simple_spinner_item,
+                R.layout.spinner_item,
                 items
             ).apply {
-                setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                setDropDownViewResource(R.layout.spinner_item)
             }
         }
     }
